@@ -204,10 +204,17 @@
   for reduced motion and in browsers without `animation-timeline`).
   Keyframes only define the start; the end is the element's own styles, so
   tilts and offsets stay intact. `backwards` fill means nothing applies once
-  the reveal is done, so hover transitions keep working. Ranges are in `vh`
-  so the motion happens in the lower half of the screen, where it is seen,
-  not at the very bottom edge. Elements already on screen at load are
-  simply shown.
+  the reveal is done, so hover transitions keep working.
+
+  The motion is scrubbed by scroll, not fired once: `cover Nvh` is how far
+  the element's top edge has risen above the viewport's bottom edge, so
+  `cover 15vh cover 45vh` plays while that edge travels from 85% to 55% of
+  the screen height (measured from the top), finishing around mid-screen,
+  where the eye is. Elements sitting in the bottom 15vh at load wait for
+  the first scroll.
+
+  `draw-in` reads its range from `--draw-range`, so a tall drawing (the
+  process vine) can use percentages of its own height instead.
 
   - `reveal`: paper settles in, a short rise and fade.
   - `reveal-pop`: a small badge buds open (process numerals).
@@ -239,7 +246,7 @@
         @media (prefers-reduced-motion: no-preference) {
             animation: reveal-rise cubic-bezier(0.22, 0.7, 0.3, 1) backwards;
             animation-timeline: view();
-            animation-range: cover 10vh cover 34vh;
+            animation-range: cover 15vh cover 45vh;
         }
     }
 }
@@ -249,7 +256,7 @@
         @media (prefers-reduced-motion: no-preference) {
             animation: reveal-pop cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
             animation-timeline: view();
-            animation-range: cover 14vh cover 30vh;
+            animation-range: cover 20vh cover 40vh;
         }
     }
 }
@@ -263,10 +270,23 @@
                 stroke-dasharray: 1;
                 animation: draw-line ease-out backwards;
                 animation-timeline: --draw-in;
-                animation-range: cover 15% cover 50%;
+                animation-range: var(--draw-range, cover 20vh cover 55vh);
             }
         }
     }
+}
+
+/*
+  Scalloped tear-off top and bottom edge (the price slip under the services).
+  A mask, so the holes show whatever is behind; it also clips box-shadow, so
+  give the parent a `drop-shadow` instead.
+*/
+@utility ticket-edges {
+    --scallop: 12px;
+    mask:
+        radial-gradient(circle at 50% 0, transparent 4px, #000 4.5px) top / var(--scallop) 8px repeat-x,
+        radial-gradient(circle at 50% 100%, transparent 4px, #000 4.5px) bottom / var(--scallop) 8px repeat-x,
+        linear-gradient(#000 0 0) center / 100% calc(100% - 16px) no-repeat;
 }
 
 @layer base {

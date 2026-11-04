@@ -26,12 +26,16 @@ class ContactController extends Controller
      *
      * @param  list<array{name: string, role?: string, phone?: string, email?: string}>  $people
      */
-    public function show(#[Config('site.contact.people')] array $people): Response
+    public function show(
+        #[Config('site.contact.people')] array $people,
+        #[Config('site.contact.email')] ?string $email,
+    ): Response
     {
         Head::title('Kontakt')
             ->description('Plánujete svadbu? Napíšte Euflorea termín a miesto a ozveme sa do dvoch dní.');
 
         return Inertia::render('site/contact', [
+            'email' => $email ?: null,
             'people' => ContactPersonData::collect($people),
             'guestOptions' => array_map(
                 fn (GuestCount $count): array => ['value' => $count->value, 'label' => $count->label()],

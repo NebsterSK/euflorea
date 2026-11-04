@@ -38,6 +38,20 @@ test('the contact page offers the guest and service options', function () {
             ->has('serviceOptions', 4));
 });
 
+test('the contact page shows the public contact email', function () {
+    config(['site.contact.email' => 'objednavky@euflorea.sk']);
+
+    $this->get(route('contact'))
+        ->assertInertia(fn (Assert $page) => $page->where('email', 'objednavky@euflorea.sk'));
+});
+
+test('the contact email is hidden while it is not configured', function () {
+    config(['site.contact.email' => '']);
+
+    $this->get(route('contact'))
+        ->assertInertia(fn (Assert $page) => $page->where('email', null));
+});
+
 test('a valid inquiry is stored and mailed to the studio', function () {
     Mail::fake();
     config(['site.contact.recipient' => 'studio@euflorea.sk']);

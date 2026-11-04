@@ -9,10 +9,12 @@ type Option = { value: string; label: string };
 const personTilts = ['-rotate-[0.7deg]', 'rotate-[0.6deg]'];
 
 export default function Contact({
+    email,
     people,
     guestOptions,
     serviceOptions,
 }: {
+    email: string | null;
     people: App.Data.Site.ContactPersonData[];
     guestOptions: Option[];
     serviceOptions: Option[];
@@ -32,6 +34,31 @@ export default function Contact({
                             Napíšte nám termín a miesto a ozveme sa do dvoch
                             dní.
                         </p>
+                        {email && (
+                            <p className="max-w-prose text-lead text-text lg:text-lead-lg">
+                                Objednávky a rezervácie aj na{' '}
+                                <a
+                                    href={`mailto:${email}`}
+                                    className="break-all text-plum underline underline-offset-3 hover:text-plum-hover"
+                                >
+                                    {email}
+                                </a>
+                                {social.instagram.url && (
+                                    <>
+                                        , alebo nám napíšte{' '}
+                                        <a
+                                            href={social.instagram.url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-plum underline underline-offset-3 hover:text-plum-hover"
+                                        >
+                                            na Instagrame
+                                        </a>
+                                    </>
+                                )}
+                                .
+                            </p>
+                        )}
                     </section>
 
                     {people.length > 0 && (

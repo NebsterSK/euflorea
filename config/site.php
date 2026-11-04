@@ -18,7 +18,7 @@ return [
     ],
 
     'facebook' => [
-        'url' => env('SITE_FACEBOOK_URL'),
+        'url' => env('SITE_FACEBOOK_URL', 'https://www.facebook.com/profile.php?id=100085915797422'),
         'handle' => env('SITE_FACEBOOK_HANDLE', 'Euflorea'),
     ],
 
@@ -46,6 +46,8 @@ return [
     | Contact
     |--------------------------------------------------------------------------
     |
+    | `email`: the public address for orders and reservations, shown on the
+    | contact page; hidden while empty.
     | `recipient`: where inquiry mails go; no mail is sent while it is empty
     | (inquiries are always stored and visible in the admin).
     | `send_confirmation`: also mail the couple a copy of their message.
@@ -55,6 +57,7 @@ return [
     */
 
     'contact' => [
+        'email' => env('SITE_CONTACT_EMAIL', 'eufloreask@gmail.com'),
         'recipient' => env('SITE_CONTACT_RECIPIENT'),
         'send_confirmation' => (bool) env('SITE_CONTACT_SEND_CONFIRMATION', false),
         'people' => [],

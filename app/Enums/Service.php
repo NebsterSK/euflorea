@@ -18,7 +18,7 @@ enum Service: string
             self::Bouquets => 'Svadobné kytice',
             self::Ceremony => 'Výzdoba obradu',
             self::Tables => 'Stolovanie a hostina',
-            self::Venue => 'Styling priestoru',
+            self::Venue => 'Výzdoba priestorov',
         };
     }
 }

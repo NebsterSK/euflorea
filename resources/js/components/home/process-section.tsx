@@ -64,7 +64,7 @@ export function ProcessSection() {
                         <VineVertical
                             aria-hidden="true"
                             preserveAspectRatio="none"
-                            className="absolute top-2.5 left-4.5 h-[calc(100%-20px)] w-5 draw-in text-rose-line md:hidden"
+                            className="absolute top-2.5 left-4.5 h-[calc(100%-20px)] w-5 draw-in text-rose-line [--draw-range:cover_20%_cover_60%] md:hidden"
                         />
                         {steps.map((step) => (
                             <li

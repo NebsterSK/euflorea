@@ -1,41 +1,52 @@
+import { Link } from "@inertiajs/react";
 import {
     BouquetIcon,
     CeremonyArchIcon,
     TableIcon,
     VenueVaseIcon,
-} from '@/components/site/icons';
-import { PaperCard } from '@/components/site/paper';
-import { cn } from '@/lib/utils';
+} from "@/components/site/icons";
+import { Eyebrow, PaperCard } from "@/components/site/paper";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { contact } from "@/routes";
 
 const services = [
     {
-        title: 'Svadobné kytice',
+        title: "Svadobné kytice",
         description:
-            'Kytica pre nevestu, pierka pre svedkov a kvety do vlasov.',
+            "Kytica pre nevestu, pierka pre svedkov a kvety do vlasov.",
         Icon: BouquetIcon,
-        tilt: '-rotate-[0.8deg] lg:-rotate-1',
+        tilt: "-rotate-[0.8deg] lg:-rotate-1",
     },
     {
-        title: 'Výzdoba obradu',
+        title: "Výzdoba obradu",
         description:
-            'Kvetinové brány, uličky a oltáre v kostole aj pod holým nebom.',
+            "Kvetinové brány, uličky a oltáre v kostole aj pod holým nebom.",
         Icon: CeremonyArchIcon,
-        tilt: 'rotate-[0.7deg] lg:rotate-[0.8deg] lg:translate-y-4.5',
+        tilt: "rotate-[0.7deg] lg:rotate-[0.8deg] lg:translate-y-4.5",
     },
     {
-        title: 'Stolovanie a hostina',
+        title: "Stolovanie a hostina",
         description:
-            'Aranžmány na stoly, sviečky, menovky a hlavný stôl mladomanželov.',
+            "Aranžmány na stoly, sviečky, menovky a hlavný stôl mladomanželov.",
         Icon: TableIcon,
-        tilt: '-rotate-[0.5deg] lg:-rotate-[0.6deg]',
+        tilt: "-rotate-[0.5deg] lg:-rotate-[0.6deg]",
     },
     {
-        title: 'Styling priestoru',
+        title: "Výzdoba priestorov",
         description:
-            'Celkový koncept: farby, textílie a kvety, ktoré spoja celý deň.',
+            "Svadby, oslavy, štúdiá alebo iné eventy v jednom koncepte.",
         Icon: VenueVaseIcon,
-        tilt: 'rotate-[0.9deg] lg:rotate-[1.1deg] lg:translate-y-2.5',
+        tilt: "rotate-[0.9deg] lg:rotate-[1.1deg] lg:translate-y-2.5",
     },
+];
+
+const priceFactors = [
+    "požadovaná výzdoba",
+    "použité kvety",
+    "dekorácie",
+    "množstvo kvetov",
+    "veľkosť priestorov",
 ];
 
 export function ServicesSection() {
@@ -51,7 +62,7 @@ export function ServicesSection() {
                     <li key={title}>
                         <PaperCard
                             className={cn(
-                                'h-full reveal transition-[rotate,translate] duration-500 ease-soft lg:hover:-translate-y-0.75 lg:hover:rotate-0 motion-reduce:lg:hover:translate-y-0',
+                                "h-full reveal transition-[rotate,translate] duration-500 ease-soft lg:hover:-translate-y-0.75 lg:hover:rotate-0 motion-reduce:lg:hover:translate-y-0",
                                 tilt,
                             )}
                             innerClassName="flex items-start gap-4.5 p-5 md:min-h-75 md:flex-col md:gap-4 md:px-6.5 md:pt-8.5 md:pb-7.5"
@@ -72,6 +83,49 @@ export function ServicesSection() {
                     </li>
                 ))}
             </ul>
+            <div className="mt-3 reveal drop-shadow-[0_14px_18px_oklch(29.7%_0.053_338.3/0.14)] lg:mt-0">
+                <PaperCard
+                    className="ticket-edges shadow-none lg:shadow-none"
+                    innerClassName="grid gap-4.5 px-5 pt-6.5 pb-6 lg:grid-cols-[minmax(0,18.75rem)_1fr_auto] lg:items-center lg:gap-10 lg:px-10 lg:py-8.5"
+                >
+                    <div>
+                        <Eyebrow>Cena</Eyebrow>
+                        <p className="mt-1 font-serif text-[34px] leading-[1.05] text-plum italic">
+                            Individuálne, podľa vás
+                        </p>
+                    </div>
+                    <div className="flex min-w-0 flex-col gap-3">
+                        <p className="text-copy text-text">Cenu ovplyvňuje:</p>
+                        <ul className="flex flex-wrap gap-2">
+                            {priceFactors.map((factor) => (
+                                <li
+                                    key={factor}
+                                    className="rounded-full border border-rose-line bg-paper px-3.5 py-1.75 text-small leading-tight text-plum"
+                                >
+                                    {factor}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                    <div className="flex flex-col gap-2.5 lg:max-w-65">
+                        <Link
+                            href={contact()}
+                            className={cn(
+                                buttonVariants({
+                                    variant: "paper",
+                                    size: "cta",
+                                }),
+                                "lg:self-start",
+                            )}
+                        >
+                            Cenová ponuka
+                        </Link>
+                        <p className="text-small text-text">
+                            Pripravíme ju podľa vašich požiadaviek.
+                        </p>
+                    </div>
+                </PaperCard>
+            </div>
         </section>
     );
 }

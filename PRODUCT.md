@@ -94,7 +94,7 @@ Fully designed; see `DESIGN.md` §7. Sections in order:
 | Svadobné kytice      | Bride's bouquet, boutonnières for witnesses, flowers for the hair     |
 | Výzdoba obradu       | Floral arches, aisles and altars, in church or outdoors               |
 | Stolovanie a hostina | Table arrangements, candles, name cards, the newlyweds' head table    |
-| Styling priestoru    | Overall concept: colours, textiles and flowers tying the day together |
+| Výzdoba priestorov   | Venue decoration for weddings, celebrations, studios and other events: colours, textiles and flowers in one concept |
 
 6. **Ako to rastie** (process) over a full-bleed photo (`wild_west_editorial/9`): i Zoznámenie (meeting, the couple shares who they are, the venue and their ideas) · ii Návrh (moodboard, flower selection, clear budget) · iii Príprava (ordering seasonal flowers, finalising details) · iv Svadobný deň (installation on the day, clean-up after).
 7. **CTA**: "Plánujete svadbu? _Porozprávajme sa._" + "Kontaktujte nás" + Instagram and Facebook cards.
