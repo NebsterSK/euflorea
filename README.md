@@ -62,7 +62,7 @@ npm run types:check          # tsc
 
 ## Production
 
-Hosted on Laravel Forge. Deploy script: `git pull`, `composer install --no-dev` (keeps Rapidlogin, Debugbar and other dev packages off the server), `npm ci && npm run build`, `php artisan optimize`, `php artisan migrate --force`, `php artisan queue:restart`.
+Hosted on Laravel Forge. Deploy script: `git pull`, `composer install --no-dev` (keeps Rapidlogin, Debugbar and other dev packages off the server), `php artisan optimize`, `npm ci && npm run build`, `php artisan migrate --force`, `php artisan queue:restart`. Keep `optimize` **before** the build: the Wayfinder Vite plugin generates `@/routes` from the app's route list, which comes from the route cache when one exists, so building first reads the previous deploy's stale cache and new routes are missing.
 
 One-time server setup and environment checklist:
 

@@ -15,6 +15,13 @@ export default defineConfig({
         inertia({ ssr: false }),
         react(),
         babel({
+            // React Compiler only matters for React code; skip generated
+            // Wayfinder routes/actions and plain TS (lib, types) to save
+            // build time.
+            include: [
+                /resources[\\/]js[\\/](pages|components|layouts|hooks)[\\/].*\.tsx?$/,
+                /resources[\\/]js[\\/]app\.tsx$/,
+            ],
             presets: [reactCompilerPreset()],
         }),
         tailwindcss(),

@@ -2,13 +2,22 @@
 
 @import 'tw-animate-css';
 
-@import '@fontsource/jost/300.css';
-@import '@fontsource/jost/400.css';
-@import '@fontsource/jost/500.css';
-@import '@fontsource/cormorant-garamond/400.css';
-@import '@fontsource/cormorant-garamond/500.css';
-@import '@fontsource/cormorant-garamond/400-italic.css';
-@import '@fontsource/cormorant-garamond/500-italic.css';
+/* Only the subsets Slovak needs (latin + latin-ext); the full imports add
+   cyrillic, vietnamese and more for nothing. */
+@import '@fontsource/jost/latin-300.css';
+@import '@fontsource/jost/latin-ext-300.css';
+@import '@fontsource/jost/latin-400.css';
+@import '@fontsource/jost/latin-ext-400.css';
+@import '@fontsource/jost/latin-500.css';
+@import '@fontsource/jost/latin-ext-500.css';
+@import '@fontsource/cormorant-garamond/latin-400.css';
+@import '@fontsource/cormorant-garamond/latin-ext-400.css';
+@import '@fontsource/cormorant-garamond/latin-500.css';
+@import '@fontsource/cormorant-garamond/latin-ext-500.css';
+@import '@fontsource/cormorant-garamond/latin-400-italic.css';
+@import '@fontsource/cormorant-garamond/latin-ext-400-italic.css';
+@import '@fontsource/cormorant-garamond/latin-500-italic.css';
+@import '@fontsource/cormorant-garamond/latin-ext-500-italic.css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
