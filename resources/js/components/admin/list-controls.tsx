@@ -10,16 +10,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-export type ListMeta = {
-    currentPage: number;
-    lastPage: number;
-    total: number;
-    from: number | null;
-    to: number | null;
-};
-
-export type ListOption = { value: string; label: string };
-
 type Query = {
     filter: Record<string, string | null | undefined>;
     sort: string | null;
@@ -40,6 +30,8 @@ export function useListQuery(
     const debounce = useRef<number | undefined>(undefined);
 
     const visit = (query: Query) => {
+        window.clearTimeout(debounce.current);
+
         const filter = Object.fromEntries(
             Object.entries(query.filter).filter(
                 ([, value]) =>
@@ -130,7 +122,7 @@ export function SortableHeader({
                           : null,
                 )
             }
-            className="inline-flex min-h-9 items-center gap-1.5 font-medium text-foreground hover:text-primary"
+            className="inline-flex min-h-11 items-center gap-1.5 font-medium text-foreground hover:text-primary"
         >
             {label}
             <Icon
@@ -148,7 +140,7 @@ export function Pagination({
     onPage,
     disabled,
 }: {
-    meta: ListMeta;
+    meta: App.Data.Admin.ListMetaData;
     onPage: (page: number) => void;
     disabled?: boolean;
 }) {

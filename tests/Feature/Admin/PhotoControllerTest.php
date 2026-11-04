@@ -129,7 +129,8 @@ test('deleting a photo removes its files from both disks', function () {
 
 test('uploaded photos are rotated by their EXIF orientation and stripped of metadata', function () {
     $album = Album::factory()->create();
-    $path = tempnam(sys_get_temp_dir(), 'exif-').'.jpg';
+    $tempPath = tempnam(sys_get_temp_dir(), 'exif-');
+    $path = $tempPath.'.jpg';
 
     $source = new Imagick;
     $source->newImage(400, 200, new ImagickPixel('red'));
@@ -154,6 +155,69 @@ test('uploaded photos are rotated by their EXIF orientation and stripped of meta
         ->and($photo->height)->toBe(400)
         ->and($stored->getImageOrientation())->toBe(Imagick::ORIENTATION_UNDEFINED)
         ->and($stored->getImageProperties('exif:*'))->toBe([]);
+
+    unlink($path);
+    unlink($tempPath);
+});
+
+test('a json upload answers with no content and a json validation error', function () {
+    $album = Album::factory()->create();
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->postJson(route('admin.photos.store', $album), [
+            'photo' => UploadedFile::fake()->image('kytica.jpg', 1200, 800),
+        ])
+        ->assertNoContent();
+
+    $this->actingAs($user)
+        ->postJson(route('admin.photos.store', $album), [
+            'photo' => UploadedFile::fake()->create('zmluva.pdf', 100, 'application/pdf'),
+        ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('photo');
+
+    expect(Photo::query()->count())->toBe(1);
+});
+
+test('an upload with absurd dimensions is rejected and nothing is stored', function () {
+    $album = Album::factory()->create();
+    $path = tempnam(sys_get_temp_dir(), 'huge-').'.png';
+
+    $source = new Imagick;
+    $source->newImage(20_001, 1, new ImagickPixel('white'));
+    $source->setImageFormat('png');
+    $source->writeImage($path);
+
+    $this->actingAs(User::factory()->create())
+        ->postJson(route('admin.photos.store', $album), [
+            'photo' => new UploadedFile($path, 'obrovska.png', 'image/png', null, true),
+        ])
+        ->assertStatus(500)
+        ->assertJson(['message' => 'Fotku obrovska.png sa nepodarilo nahrať.']);
+
+    expect(Photo::query()->count())->toBe(0);
+
+    unlink($path);
+});
+
+test('an upload above 64 megapixels is rejected with a validation error', function () {
+    $album = Album::factory()->create();
+    $path = tempnam(sys_get_temp_dir(), 'big-').'.png';
+
+    $source = new Imagick;
+    $source->newImage(8_001, 8_001, new ImagickPixel('white'));
+    $source->setImageFormat('png');
+    $source->writeImage($path);
+
+    $this->actingAs(User::factory()->create())
+        ->postJson(route('admin.photos.store', $album), [
+            'photo' => new UploadedFile($path, 'velka.png', 'image/png', null, true),
+        ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['photo' => 'Fotka je príliš veľká, maximum je 64 megapixelov.']);
+
+    expect(Photo::query()->count())->toBe(0);
 
     unlink($path);
 });

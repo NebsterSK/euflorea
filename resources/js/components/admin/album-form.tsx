@@ -1,6 +1,5 @@
 import { Form } from '@inertiajs/react';
 import { useState } from 'react';
-import type { ListOption } from '@/components/admin/list-controls';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,18 +14,26 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import { show as galleryShow } from '@/routes/gallery';
 import type { RouteFormDefinition } from '@/wayfinder';
 
 /**
  * Slovak-safe slug: strips diacritics, lowercases, joins words with dashes.
  */
 export function slugify(value: string): string {
+    return slugifyDraft(value).replace(/-+$/, '');
+}
+
+/**
+ * Lenient slug for live typing: keeps a trailing dash so separators can be typed.
+ */
+function slugifyDraft(value: string): string {
     return value
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '');
+        .replace(/^-+/, '');
 }
 
 export function AlbumForm({
@@ -35,9 +42,9 @@ export function AlbumForm({
     typeOptions,
     submitLabel,
 }: {
-    action: RouteFormDefinition<'post'> | RouteFormDefinition<'patch'>;
+    action: RouteFormDefinition<'post'>;
     album?: App.Data.Admin.AlbumData;
-    typeOptions: ListOption[];
+    typeOptions: App.Data.Admin.OptionData[];
     submitLabel: string;
 }) {
     const [title, setTitle] = useState(album?.title ?? '');
@@ -80,11 +87,16 @@ export function AlbumForm({
                                 placeholder="anna-a-jakub"
                                 onChange={(event) => {
                                     setSlugTouched(true);
-                                    setSlug(slugify(event.target.value));
+                                    setSlug(slugifyDraft(event.target.value));
                                 }}
+                                onBlur={() => setSlug(slugify(slug))}
                             />
                             <p className="text-xs text-muted-foreground">
-                                euflorea.sk/galeria/{slug || '…'}
+                                {typeof window === 'undefined'
+                                    ? ''
+                                    : window.location.host}
+                                {galleryShow.url('x').slice(0, -1)}
+                                {slug || '…'}
                             </p>
                             <InputError message={errors.slug} />
                         </div>
@@ -149,14 +161,6 @@ export function AlbumForm({
                             <InputError message={errors.description} />
                         </div>
                     </div>
-
-                    {album && (
-                        <input
-                            type="hidden"
-                            name="cover_photo_id"
-                            value={album.coverPhotoId ?? ''}
-                        />
-                    )}
 
                     <div className="grid gap-4 border p-4">
                         <label className="flex items-start gap-3">

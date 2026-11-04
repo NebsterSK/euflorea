@@ -60,20 +60,12 @@ export function HeroCarousel({
     const reducedMotion = usePrefersReducedMotion();
     const swipeStart = useRef<number | null>(null);
     const count = slides.length;
-    // Only the current slide and its neighbours get a src, so hidden slides
-    // don't compete with the first paint; once loaded, a slide keeps its src.
+    // The first slide loads alone so it owns the bandwidth for LCP; neighbours
+    // get a src once it has loaded. Once loaded, a slide keeps its src.
     const [loadedSlides, setLoadedSlides] = useState<Set<number>>(
-        () =>
-            new Set([
-                0,
-                1 % Math.max(count, 1),
-                (count - 1 + count) % Math.max(count, 1),
-            ]),
+        () => new Set([0]),
     );
-    const isNearCurrent = (index: number) =>
-        index === current ||
-        index === (current + 1) % count ||
-        index === (current - 1 + count) % count;
+    const [isFirstLoaded, setIsFirstLoaded] = useState(false);
 
     useEffect(() => {
         if (count === 0) {
@@ -81,19 +73,21 @@ export function HeroCarousel({
         }
 
         setLoadedSlides((previous) => {
-            const neighbours = [
-                current,
-                (current + 1) % count,
-                (current - 1 + count) % count,
-            ];
+            const wanted = isFirstLoaded
+                ? [
+                      current,
+                      (current + 1) % count,
+                      (current - 1 + count) % count,
+                  ]
+                : [current];
 
-            if (neighbours.every((index) => previous.has(index))) {
+            if (wanted.every((index) => previous.has(index))) {
                 return previous;
             }
 
-            return new Set([...previous, ...neighbours]);
+            return new Set([...previous, ...wanted]);
         });
-    }, [current, count]);
+    }, [current, count, isFirstLoaded]);
 
     // The active slide only zooms when its scale changes: start at 1.06 and
     // flip to 1 after the first paint, or the first slide sits still.
@@ -191,8 +185,7 @@ export function HeroCarousel({
                 >
                     {slides.map((slide, index) => {
                         const isActive = index === current;
-                        const shouldLoad =
-                            loadedSlides.has(index) || isNearCurrent(index);
+                        const shouldLoad = loadedSlides.has(index);
 
                         return (
                             <img
@@ -203,6 +196,20 @@ export function HeroCarousel({
                                 width={slide.width}
                                 height={slide.height}
                                 alt={slide.alt}
+                                ref={
+                                    index === 0
+                                        ? (image) => {
+                                              if (image?.complete) {
+                                                  setIsFirstLoaded(true);
+                                              }
+                                          }
+                                        : undefined
+                                }
+                                onLoad={
+                                    index === 0
+                                        ? () => setIsFirstLoaded(true)
+                                        : undefined
+                                }
                                 aria-hidden={!isActive}
                                 loading={index === 0 ? 'eager' : 'lazy'}
                                 fetchPriority={index === 0 ? 'high' : 'auto'}
@@ -303,7 +310,7 @@ function Bud({
             aria-label={label}
             aria-current={isActive ? 'true' : undefined}
             onClick={onClick}
-            className="group relative z-10 h-15.5 w-8.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum lg:w-10"
+            className="group relative z-10 -mx-[5px] h-15.5 w-11 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum lg:-mx-0.5 lg:w-11"
         >
             <svg
                 viewBox="0 0 40 62"

@@ -13,10 +13,9 @@ import {
     PopoverTrigger,
 } from '@/components/ui/popover';
 import { Spinner } from '@/components/ui/spinner';
+import { plumHex } from '@/lib/brand';
 import { cn } from '@/lib/utils';
 import { privacy } from '@/routes';
-
-type Option = { value: string; label: string };
 
 const fieldClassName =
     'block w-full border border-rule-strong bg-paper-card px-4 py-3 text-base font-light text-ink placeholder:text-muted-ink/80 focus-visible:border-plum focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-plum aria-invalid:border-destructive disabled:opacity-60';
@@ -88,12 +87,19 @@ function toIsoDate(date: Date): string {
  * The inquiry form on a taped paper sheet. On success it is replaced by a
  * thank-you card (the toast comes from the server flash).
  */
+/** DD.MM.YYYY, the site-wide date format (PRODUCT.md §9). */
+function formatDate(date: Date): string {
+    const pad = (value: number) => String(value).padStart(2, '0');
+
+    return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()}`;
+}
+
 export function InquiryForm({
     guestOptions,
     serviceOptions,
 }: {
-    guestOptions: Option[];
-    serviceOptions: Option[];
+    guestOptions: App.Data.Admin.OptionData[];
+    serviceOptions: App.Data.Admin.OptionData[];
 }) {
     const { social } = usePage().props;
     const [sent, setSent] = useState(false);
@@ -128,6 +134,10 @@ export function InquiryForm({
                             className="text-plum underline underline-offset-3 hover:text-plum-hover"
                         >
                             na Instagrame
+                            <span className="sr-only">
+                                {' '}
+                                (otvorí sa v novom okne)
+                            </span>
                         </a>
                         .
                     </p>
@@ -258,14 +268,7 @@ export function InquiryForm({
                                             )}
                                         >
                                             {weddingDate && !dateUnknown
-                                                ? weddingDate.toLocaleDateString(
-                                                      'sk-SK',
-                                                      {
-                                                          day: 'numeric',
-                                                          month: 'long',
-                                                          year: 'numeric',
-                                                      },
-                                                  )
+                                                ? formatDate(weddingDate)
                                                 : dateUnknown
                                                   ? 'Zatiaľ nevieme'
                                                   : 'Vyberte dátum'}
@@ -356,8 +359,7 @@ export function InquiryForm({
                                             'appearance-none bg-[length:12px] bg-[right_1rem_center] bg-no-repeat pr-10',
                                         )}
                                         style={{
-                                            backgroundImage:
-                                                "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2354284A' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E\")",
+                                            backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23${plumHex.slice(1)}' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E")`,
                                         }}
                                         {...errorProps('guests', errors.guests)}
                                     >
@@ -385,7 +387,7 @@ export function InquiryForm({
                                     {serviceOptions.map((option) => (
                                         <label
                                             key={option.value}
-                                            className="flex min-h-11 cursor-pointer items-center border border-rule-strong bg-paper-card px-4 text-small text-plum transition-colors select-none has-checked:border-plum has-checked:bg-plum has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-plum"
+                                            className="flex min-h-11 items-center border border-rule-strong bg-paper-card px-4 text-small text-plum transition-colors select-none has-checked:border-plum has-checked:bg-plum has-checked:text-paper has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-plum"
                                         >
                                             <input
                                                 type="checkbox"
@@ -449,7 +451,6 @@ export function InquiryForm({
                                         Súhlasím so{' '}
                                         <Link
                                             href={privacy()}
-                                            target="_blank"
                                             className="text-plum underline underline-offset-3 hover:text-plum-hover"
                                         >
                                             spracovaním osobných údajov
@@ -477,7 +478,7 @@ export function InquiryForm({
                                     'mt-2 w-full sm:w-auto sm:self-start',
                                 )}
                             >
-                                {processing && <Spinner />}
+                                {processing && <Spinner aria-hidden="true" />}
                                 {processing ? 'Odosielam…' : 'Odoslať správu'}
                             </button>
                         </fieldset>

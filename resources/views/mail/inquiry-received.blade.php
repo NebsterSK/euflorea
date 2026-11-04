@@ -2,7 +2,7 @@
 # Nový dopyt z webu
 
 **{{ \App\Support\MarkdownText::escape($inquiry->name) }}**
-{{ $inquiry->email }}@if ($inquiry->phone) · {{ \App\Support\MarkdownText::escape($inquiry->phone) }}@endif
+{{ \App\Support\MarkdownText::escape($inquiry->email) }}@if ($inquiry->phone) · {{ \App\Support\MarkdownText::escape($inquiry->phone) }}@endif
 
 
 <x-mail::table>

@@ -24,3 +24,13 @@ test('the homepage carousel shows the ready photos of the carousel album', funct
             ->where('slides.0.id', $photo->id)
             ->where('slides.0.alt', 'Obrad pod holým nebom'));
 });
+
+test('the homepage has no slides without a carousel album', function () {
+    Album::factory()->create();
+
+    $this->get(route('index'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('site/home')
+            ->has('slides', 0));
+});

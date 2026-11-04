@@ -12,7 +12,7 @@ Website for Euflorea, a small Slovak wedding and floral styling studio. Couples 
 
 - PHP 8.5, Laravel 13, MySQL
 - Inertia.js v3 + React 19 (React Compiler) + TypeScript, Tailwind CSS v4, ShadCN (Radix), sonner (toasts), lucide-react (admin and form icons only); client-side rendering only (SSR off: `inertia({ ssr: false })` in `vite.config.ts` and `INERTIA_SSR_ENABLED=false`); light theme only
-- Laravel Fortify (auth, email verification routes, 2FA), Laravel Wayfinder (typed routes), Laravel Head (document head)
+- Laravel Fortify (login, password reset, 2FA; no email verification; registration is off, accounts are created by hand), Laravel Wayfinder (typed routes), Laravel Head (document head)
 - `spatie/laravel-data` (DTOs), `spatie/laravel-typescript-transformer` (TS codegen), `spatie/laravel-query-builder` (filtering/sorting), `spatie/laravel-permission` (installed, unused for now: no roles, any logged-in user can do everything)
 - `spatie/laravel-medialibrary` (photos and responsive WebP variants), `resend/resend-php` (mail), self-hosted fonts via `@fontsource` (Cormorant Garamond, Jost), `embla-carousel-react` (lightbox swipe)
 
@@ -71,8 +71,8 @@ One-time server setup and environment checklist:
 - `CACHE_STORE=database` or `file`, never `array`: the contact form and login rate limits and `queue:restart` live in the cache.
 - `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://euflorea.sk`, `SESSION_SECURE_COOKIE=true`, `RAPIDLOGIN_ENABLED=false`.
 - Mail: `MAIL_MAILER=resend`, `RESEND_KEY`, `MAIL_FROM_*`, `SITE_CONTACT_RECIPIENT` (see Configuration).
+- Security headers (`X-Frame-Options`, `nosniff`, `Referrer-Policy`, and HSTS on secure requests in production) come from the global `SecurityHeaders` middleware; serve the site over HTTPS only.
 - PHP `upload_max_filesize` / `post_max_size` of at least 25M / 30M and `imagick` installed.
-- Fortify registration is still enabled so the client can create accounts; turn it off afterwards (`config/fortify.php`).
 
 ## Photos
 
@@ -85,7 +85,7 @@ Controllers describe the page with `laravel/head` (`Head::title('Galéria')->des
 
 ## Configuration
 
-`config/site.php`: Instagram/Facebook URLs (`SITE_INSTAGRAM_*`, `SITE_FACEBOOK_*`; a profile without a URL is hidden), contact people, inquiry recipient and confirmation mail (`SITE_CONTACT_*`), and the data controller shown on the privacy page (`GDPR_OPERATOR_NAME`, `_ADDRESS`, `_COMPANY_ID`, `_EMAIL`).
+`config/site.php`: Instagram/Facebook URLs (`SITE_INSTAGRAM_*`, `SITE_FACEBOOK_*`; a profile without a URL is hidden), the public orders email, contact people, inquiry recipient and confirmation mail (`SITE_CONTACT_*`), and the data controller shown on the privacy page (`GDPR_OPERATOR_NAME`, `_ADDRESS`, `_COMPANY_ID`, `_EMAIL`).
 
 Mail goes through Resend in production (`MAIL_MAILER=resend`, `RESEND_KEY`, `MAIL_FROM_ADDRESS` on the Resend-verified domain, which is not euflorea.sk; inquiry mails reply-to the couple). Locally `MAIL_MAILER=log`.
 
@@ -101,7 +101,7 @@ Caveat: laravel-data's bundled `DataTypeScriptTransformer` targets typescript-tr
 
 ### Toasts
 
-Controllers flash toasts with `Inertia::flash('toast', ['type' => 'success', 'message' => __('…')])`; the `useFlashToast` hook renders them with sonner. Failed writes are caught, logged, and flashed as `error` toasts.
+Controllers flash toasts with `Inertia::flash('toast', ['type' => 'success', 'message' => __('…')])`; the `useFlashToast` hook renders them with sonner. Failed writes are caught, logged, and flashed as `error` toasts. Exception: photo uploads go through `useHttp` (no Inertia visit), so `photo-manager` calls sonner's `toast.success` itself once per batch; reordering and moving photos between albums stay silent.
 
 ### Forms
 

@@ -6,7 +6,6 @@ import {
     SortableHeader,
     useListQuery,
 } from '@/components/admin/list-controls';
-import type { ListMeta, ListOption } from '@/components/admin/list-controls';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -33,8 +32,8 @@ export default function InquiriesIndex({
     sort,
 }: {
     inquiries: App.Data.Admin.InquiryData[];
-    meta: ListMeta;
-    statusOptions: ListOption[];
+    meta: App.Data.Admin.ListMetaData;
+    statusOptions: App.Data.Admin.OptionData[];
     filters: App.Data.Admin.InquiryFilterData;
     sort: string | null;
 }) {
@@ -89,8 +88,10 @@ export default function InquiriesIndex({
                         <SortableHeader
                             label="Prijaté"
                             column="created_at"
-                            sort={sort}
-                            onSort={list.setSort}
+                            sort={sort ?? '-created_at'}
+                            onSort={(value) =>
+                                list.setSort(value ?? 'created_at')
+                            }
                             disabled={list.loading}
                         />
                         <SortableHeader
@@ -191,7 +192,7 @@ export default function InquiriesIndex({
                                             ))}
                                         </div>
                                     )}
-                                    <p className="whitespace-pre-line">
+                                    <p className="wrap-anywhere whitespace-pre-line">
                                         {inquiry.message}
                                     </p>
                                 </div>
@@ -200,7 +201,7 @@ export default function InquiriesIndex({
                                         checked={inquiry.isHandled}
                                         onCheckedChange={(checked) =>
                                             router.patch(
-                                                InquiryController.update.url(
+                                                InquiryController.update(
                                                     inquiry.id,
                                                 ),
                                                 { value: checked },

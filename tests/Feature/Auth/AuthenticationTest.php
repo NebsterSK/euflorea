@@ -10,6 +10,12 @@ test('login screen can be rendered', function () {
     $response->assertOk();
 });
 
+test('email verification routes are not registered', function () {
+    $this->actingAs(User::factory()->unverified()->create())
+        ->get('/email/verify')
+        ->assertNotFound();
+});
+
 test('users can authenticate using the login screen', function () {
     $user = User::factory()->create();
 
@@ -74,4 +80,18 @@ test('users are rate limited', function () {
     ]);
 
     $response->assertTooManyRequests();
+});
+
+test('registration is disabled', function () {
+    $this->get('/register')->assertNotFound();
+    $this->post('/register', [])->assertNotFound();
+});
+
+test('login with a non-string email does not error', function () {
+    $this->post(route('login.store'), [
+        'email' => ['x'],
+        'password' => 'wrong-password',
+    ])->assertSessionHasErrors('email');
+
+    $this->assertGuest();
 });

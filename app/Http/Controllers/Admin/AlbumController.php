@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Data\Admin\AlbumData;
 use App\Data\Admin\AlbumRowData;
+use App\Data\Admin\ListMetaData;
+use App\Data\Admin\OptionData;
 use App\Data\Admin\PhotoData;
 use App\Enums\AlbumType;
 use App\Http\Controllers\Controller;
@@ -33,7 +35,13 @@ class AlbumController extends Controller
     {
         $query = $request->toData();
 
-        $albums = QueryBuilder::for(Album::query()->withCount('photos')->with(['coverPhoto.media', 'photos' => fn ($photos) => $photos->limit(1), 'photos.media']))
+        $albumQuery = Album::query()->withCount('photos')->with(['coverPhoto.media', 'photos' => fn ($photos) => $photos->limit(1), 'photos.media']);
+
+        if ($query->sort === null) {
+            $albumQuery->galleryOrder();
+        }
+
+        $albums = QueryBuilder::for($albumQuery)
             ->allowedFilters(
                 AllowedFilter::partial('search', 'title'),
                 AllowedFilter::exact('type'),
@@ -44,20 +52,13 @@ class AlbumController extends Controller
                 AllowedSort::field('wedding_date'),
                 AllowedSort::field('created_at'),
             )
-            ->defaultSort('sort_order', 'id')
             ->paginate(20)
             ->withQueryString();
 
         return Inertia::render('admin/albums/index', [
             'albums' => AlbumRowData::collect($albums->getCollection()),
-            'meta' => [
-                'currentPage' => $albums->currentPage(),
-                'lastPage' => $albums->lastPage(),
-                'total' => $albums->total(),
-                'from' => $albums->firstItem(),
-                'to' => $albums->lastItem(),
-            ],
-            'typeOptions' => AlbumType::options(),
+            'meta' => ListMetaData::fromPaginator($albums),
+            'typeOptions' => OptionData::collect(AlbumType::options()),
             'filters' => $query->filter,
             'sort' => $query->sort,
         ]);
@@ -69,7 +70,7 @@ class AlbumController extends Controller
     public function create(): Response
     {
         return Inertia::render('admin/albums/create', [
-            'typeOptions' => AlbumType::options(),
+            'typeOptions' => OptionData::collect(AlbumType::options()),
         ]);
     }
 
@@ -113,7 +114,7 @@ class AlbumController extends Controller
         return Inertia::render('admin/albums/edit', [
             'album' => AlbumData::fromAlbum($album),
             'photos' => $album->photos->map(fn (Photo $photo): PhotoData => PhotoData::fromPhoto($photo))->all(),
-            'typeOptions' => AlbumType::options(),
+            'typeOptions' => OptionData::collect(AlbumType::options()),
         ]);
     }
 

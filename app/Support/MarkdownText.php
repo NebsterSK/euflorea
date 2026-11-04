@@ -14,7 +14,7 @@ class MarkdownText
      */
     public static function escape(?string $text, bool $multiline = false): string
     {
-        $escaped = preg_replace('/[\\\\`*_{}\[\]()#+\-.!|<>~:&]/', '\\\\$0', (string) $text);
+        $escaped = preg_replace('/[\\\\`*_{}\[\]()#+\-.!|~:]/', '\\\\$0', (string) $text);
         $escaped = str_replace(["\r\n", "\r"], "\n", $escaped);
 
         return $multiline

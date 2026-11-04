@@ -60,32 +60,34 @@ export function ProcessSection() {
                         </p>
                     </div>
 
-                    <ol className="relative flex flex-col gap-9 pl-16 md:grid md:grid-cols-2 md:gap-x-12 md:gap-y-10 md:pl-0">
+                    <div className="relative">
                         <VineVertical
                             aria-hidden="true"
                             preserveAspectRatio="none"
-                            className="absolute top-2.5 left-4.5 h-[calc(100%-20px)] w-5 draw-in text-rose-line [--draw-range:cover_20%_cover_60%] md:hidden"
+                            className="absolute top-2.5 left-4.5 h-[calc(100%-20px)] w-5 draw-in text-rose-line [--draw-duration:2.6s] md:hidden"
                         />
-                        {steps.map((step) => (
-                            <li
-                                key={step.numeral}
-                                className="relative flex flex-col gap-1.5 md:gap-3.5"
-                            >
-                                <span
-                                    aria-hidden="true"
-                                    className="absolute -top-1 -left-16 flex size-12 reveal-pop items-center justify-center rounded-full border border-rose-line bg-white font-serif text-[22px] leading-none text-plum italic md:static md:mb-3 md:size-18 md:text-[30px]"
+                        <ol className="flex flex-col gap-9 pl-16 md:grid md:grid-cols-2 md:gap-x-12 md:gap-y-10 md:pl-0">
+                            {steps.map((step) => (
+                                <li
+                                    key={step.numeral}
+                                    className="relative flex flex-col gap-1.5 md:gap-3.5"
                                 >
-                                    {step.numeral}
-                                </span>
-                                <h3 className="font-serif text-[26px] leading-[1.2] font-medium text-ink md:text-[28px]">
-                                    {step.title}
-                                </h3>
-                                <p className="text-copy text-text">
-                                    {step.text}
-                                </p>
-                            </li>
-                        ))}
-                    </ol>
+                                    <span
+                                        aria-hidden="true"
+                                        className="absolute -top-1 -left-16 flex size-12 reveal-pop items-center justify-center rounded-full border border-rose-line bg-white font-serif text-[22px] leading-none text-plum italic md:static md:mb-3 md:size-18 md:text-[30px]"
+                                    >
+                                        {step.numeral}
+                                    </span>
+                                    <h3 className="font-serif text-[26px] leading-[1.2] font-medium text-ink md:text-[28px]">
+                                        {step.title}
+                                    </h3>
+                                    <p className="text-copy text-text">
+                                        {step.text}
+                                    </p>
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
                 </TapedSheet>
             </div>
         </section>

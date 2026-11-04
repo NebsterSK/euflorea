@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Data\Admin\InquiryData;
+use App\Data\Admin\ListMetaData;
+use App\Data\Admin\OptionData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\IndexInquiriesRequest;
 use App\Http\Requests\Admin\ToggleRequest;
@@ -45,17 +47,11 @@ class InquiryController extends Controller
 
         return Inertia::render('admin/inquiries/index', [
             'inquiries' => InquiryData::collect($inquiries->getCollection()->map(fn (Inquiry $inquiry) => InquiryData::fromInquiry($inquiry))),
-            'meta' => [
-                'currentPage' => $inquiries->currentPage(),
-                'lastPage' => $inquiries->lastPage(),
-                'total' => $inquiries->total(),
-                'from' => $inquiries->firstItem(),
-                'to' => $inquiries->lastItem(),
-            ],
-            'statusOptions' => [
-                ['value' => 'open', 'label' => 'Nevybavené'],
-                ['value' => 'handled', 'label' => 'Vybavené'],
-            ],
+            'meta' => ListMetaData::fromPaginator($inquiries),
+            'statusOptions' => OptionData::collect([
+                new OptionData('open', 'Nevybavené'),
+                new OptionData('handled', 'Vybavené'),
+            ]),
             'filters' => $query->filter,
             'sort' => $query->sort,
         ]);

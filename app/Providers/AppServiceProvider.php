@@ -74,6 +74,7 @@ class AppServiceProvider extends ServiceProvider
             ->defaults(fn (HeadBuilder $head) => $head->hiddenFromRobots())
             ->status(403, title: 'Sem nemáte prístup')
             ->status(404, title: 'Stránka neexistuje')
+            ->status(429, title: 'Príliš veľa pokusov')
             ->status(500, title: 'Niečo sa pokazilo')
             ->status(503, title: 'Práve robíme údržbu'));
 
@@ -96,7 +97,16 @@ class AppServiceProvider extends ServiceProvider
             $status = $response->statusCode();
             $isServerError = in_array($status, [500, 503], true);
 
-            if (! in_array($status, [403, 404, 500, 503], true) || ($isServerError && config('app.debug'))) {
+            if ($status === 419) {
+                Inertia::flash('toast', [
+                    'type' => 'error',
+                    'message' => 'Platnosť stránky vypršala, skúste to prosím znova.',
+                ]);
+
+                return back()->withInput();
+            }
+
+            if (! in_array($status, [403, 404, 429, 500, 503], true) || ($isServerError && config('app.debug'))) {
                 return null;
             }
 
@@ -107,12 +117,12 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Contact form: 5 submissions per hour per IP. Over the limit the visitor
+     * Contact form: 15 attempts per hour per IP. Over the limit the visitor
      * goes back to the form with a message instead of a bare 429 page.
      */
     protected function configureRateLimiting(): void
     {
-        RateLimiter::for('contact', fn (Request $request) => Limit::perHour(5)
+        RateLimiter::for('contact', fn (Request $request) => Limit::perHour(15)
             ->by($request->ip())
             ->response(fn () => back()->withInput()->withErrors([
                 'form' => 'Poslali ste nám veľa správ naraz. Skúste to prosím o hodinu alebo nám napíšte na Instagrame.',

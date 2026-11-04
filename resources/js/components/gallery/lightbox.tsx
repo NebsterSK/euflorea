@@ -115,6 +115,7 @@ export function Lightbox({
                                     variant: 'paper',
                                     size: 'header',
                                 }),
+                                'min-h-11',
                             )}
                         >
                             Zavrieť
@@ -142,7 +143,11 @@ export function Lightbox({
                                         height={photo.height}
                                         alt={photo.alt}
                                         loading={
-                                            Math.abs(index - current) <= 1
+                                            Math.min(
+                                                Math.abs(index - current),
+                                                photos.length -
+                                                    Math.abs(index - current),
+                                            ) <= 1
                                                 ? 'eager'
                                                 : 'lazy'
                                         }

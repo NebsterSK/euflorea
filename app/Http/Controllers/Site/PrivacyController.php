@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Site;
 
+use App\Data\Site\OperatorData;
 use App\Http\Controllers\Controller;
 use Illuminate\Container\Attributes\Config;
 use Inertia\Inertia;
@@ -21,7 +22,7 @@ class PrivacyController extends Controller
             ->description('Ako Euflorea spracúva osobné údaje z kontaktného formulára.');
 
         return Inertia::render('site/privacy', [
-            'operator' => $operator,
+            'operator' => OperatorData::from($operator),
             'updatedAt' => config('site.privacy_updated_at'),
         ]);
     }

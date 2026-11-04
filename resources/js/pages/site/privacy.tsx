@@ -3,13 +3,6 @@ import type { ReactNode } from 'react';
 import { Eyebrow } from '@/components/site/paper';
 import { contact } from '@/routes';
 
-type Operator = {
-    name: string | null;
-    address: string | null;
-    company_id: string | null;
-    email: string | null;
-};
-
 function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
         <section className="flex flex-col gap-4">
@@ -25,7 +18,7 @@ export default function Privacy({
     operator,
     updatedAt,
 }: {
-    operator: Operator;
+    operator: App.Data.Site.OperatorData;
     updatedAt: string;
 }) {
     const hasOperator = Boolean(operator.name);

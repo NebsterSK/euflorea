@@ -24,6 +24,14 @@ const messages: Record<number, { title: ReactNode; text: string }> = {
         ),
         text: 'Možno sa presunula, alebo bola adresa zadaná nesprávne. Kvety však stále kvitnú na úvodnej stránke a v galérii.',
     },
+    429: {
+        title: (
+            <>
+                Príliš veľa <em>pokusov</em>
+            </>
+        ),
+        text: 'Skúste to prosím o chvíľu.',
+    },
     500: {
         title: (
             <>

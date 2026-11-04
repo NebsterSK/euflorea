@@ -2,7 +2,6 @@ import { Head, Link } from '@inertiajs/react';
 import { ExternalLink } from 'lucide-react';
 import AlbumController from '@/actions/App/Http/Controllers/Admin/AlbumController';
 import { AlbumForm } from '@/components/admin/album-form';
-import type { ListOption } from '@/components/admin/list-controls';
 import { PhotoManager } from '@/components/admin/photo-manager';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
@@ -17,7 +16,7 @@ export default function AlbumsEdit({
 }: {
     album: App.Data.Admin.AlbumData;
     photos: App.Data.Admin.PhotoData[];
-    typeOptions: ListOption[];
+    typeOptions: App.Data.Admin.OptionData[];
 }) {
     const isPublic = album.isPublished && !album.isHomepageCarousel;
 

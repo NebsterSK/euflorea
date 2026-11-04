@@ -5,6 +5,7 @@ import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import SiteLayout from '@/layouts/site-layout';
+import { plumHex } from '@/lib/brand';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Euflorea';
 
@@ -38,6 +39,6 @@ void createInertiaApp({
         );
     },
     progress: {
-        color: '#54284A',
+        color: plumHex,
     },
 });

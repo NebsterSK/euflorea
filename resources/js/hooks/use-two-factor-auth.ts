@@ -1,5 +1,6 @@
 import { useHttp } from '@inertiajs/react';
 import { useCallback, useState } from 'react';
+import type { TwoFactorSecretKey, TwoFactorSetupData } from '@/types/auth';
 import { qrCode, recoveryCodes, secretKey } from '@/routes/two-factor';
 
 export type UseTwoFactorAuthReturn = {
@@ -48,27 +49,27 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
 
     const fetchQrCode = useCallback(async (): Promise<void> => {
         try {
-            const { svg } = (await submit(qrCode())) as {
-                svg: string;
-                url: string;
-            };
+            const { svg } = (await submit(qrCode())) as TwoFactorSetupData;
 
             setQrCodeSvg(svg);
         } catch {
-            setErrors((prev) => [...prev, 'Failed to fetch QR code']);
+            setErrors((prev) => [...prev, 'QR kód sa nepodarilo načítať.']);
             setQrCodeSvg(null);
         }
     }, [submit]);
 
     const fetchSetupKey = useCallback(async (): Promise<void> => {
         try {
-            const { secretKey: key } = (await submit(secretKey())) as {
-                secretKey: string;
-            };
+            const { secretKey: key } = (await submit(
+                secretKey(),
+            )) as TwoFactorSecretKey;
 
             setManualSetupKey(key);
         } catch {
-            setErrors((prev) => [...prev, 'Failed to fetch a setup key']);
+            setErrors((prev) => [
+                ...prev,
+                'Kľúč na nastavenie sa nepodarilo načítať.',
+            ]);
             setManualSetupKey(null);
         }
     }, [submit]);
@@ -79,7 +80,10 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
             const codes = (await submit(recoveryCodes())) as string[];
             setRecoveryCodesList(codes);
         } catch {
-            setErrors((prev) => [...prev, 'Failed to fetch recovery codes']);
+            setErrors((prev) => [
+                ...prev,
+                'Záložné kódy sa nepodarilo načítať.',
+            ]);
             setRecoveryCodesList([]);
         }
     }, [submit]);

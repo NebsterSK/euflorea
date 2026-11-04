@@ -5,6 +5,7 @@ import Heading from '@/components/heading';
 import TwoFactorRecoveryCodes from '@/components/two-factor-recovery-codes';
 import TwoFactorSetupModal from '@/components/two-factor-setup-modal';
 import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
 import { useTwoFactorAuth } from '@/hooks/use-two-factor-auth';
 import { disable, enable } from '@/routes/two-factor';
 
@@ -62,13 +63,16 @@ export default function ManageTwoFactor(props: Props) {
                     <div className="relative inline">
                         <Form {...disable.form()}>
                             {({ processing }) => (
-                                <Button
-                                    variant="destructive"
-                                    type="submit"
-                                    disabled={processing}
-                                >
-                                    Vypnúť 2FA
-                                </Button>
+                                <fieldset disabled={processing}>
+                                    <Button
+                                        variant="destructive"
+                                        type="submit"
+                                        disabled={processing}
+                                    >
+                                        {processing && <Spinner />}
+                                        Vypnúť 2FA
+                                    </Button>
+                                </fieldset>
                             )}
                         </Form>
                     </div>
@@ -99,9 +103,15 @@ export default function ManageTwoFactor(props: Props) {
                                 onSuccess={() => setShowSetupModal(true)}
                             >
                                 {({ processing }) => (
-                                    <Button type="submit" disabled={processing}>
-                                        Zapnúť 2FA
-                                    </Button>
+                                    <fieldset disabled={processing}>
+                                        <Button
+                                            type="submit"
+                                            disabled={processing}
+                                        >
+                                            {processing && <Spinner />}
+                                            Zapnúť 2FA
+                                        </Button>
+                                    </fieldset>
                                 )}
                             </Form>
                         )}

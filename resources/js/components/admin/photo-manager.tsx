@@ -1,19 +1,21 @@
-import { router } from '@inertiajs/react';
+import { router, useHttp, usePoll } from '@inertiajs/react';
 import {
     ArrowLeft,
     ArrowRight,
     Crosshair,
     ImagePlus,
-    Loader2,
     Star,
     Trash2,
+    X,
 } from 'lucide-react';
-import { useRef, useState } from 'react';
-import type { DragEvent, MouseEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { DragEvent, KeyboardEvent, MouseEvent } from 'react';
+import { toast } from 'sonner';
 import AlbumController from '@/actions/App/Http/Controllers/Admin/AlbumController';
 import PhotoController from '@/actions/App/Http/Controllers/Admin/PhotoController';
 import { ConfirmDelete } from '@/components/admin/confirm-delete';
 import { Hint } from '@/components/admin/hint';
+import InputError from '@/components/input-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -26,9 +28,9 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
+import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
-import type { FlashToast } from '@/types/ui';
 
 type Upload = {
     key: string;
@@ -48,10 +50,25 @@ export function PhotoManager({
     const [uploads, setUploads] = useState<Upload[]>([]);
     const [isDraggingFiles, setIsDraggingFiles] = useState(false);
     const [draggedId, setDraggedId] = useState<number | null>(null);
-    const [editing, setEditing] = useState<App.Data.Admin.PhotoData | null>(
-        null,
-    );
+    const [editingId, setEditingId] = useState<number | null>(null);
+    const editing = photos.find((photo) => photo.id === editingId) ?? null;
     const fileInput = useRef<HTMLInputElement>(null);
+    const http = useHttp<{ photo: File | null }>({ photo: null });
+    const hasPending = photos.some((photo) => !photo.isReady);
+    const { start, stop } = usePoll(
+        3000,
+        { only: ['album', 'photos'] },
+        { autoStart: false },
+    );
+
+    useEffect(() => {
+        if (hasPending) {
+            start();
+        } else {
+            stop();
+        }
+    }, [hasPending, start, stop]);
+
     const isUploading = uploads.some(
         (upload) =>
             upload.status === 'uploading' || upload.status === 'waiting',
@@ -66,6 +83,15 @@ export function PhotoManager({
 
     const uploadFiles = async (files: File[]) => {
         const images = files.filter((file) => file.type.startsWith('image/'));
+        const rejected = files
+            .filter((file) => !file.type.startsWith('image/'))
+            .map((file, position) => ({
+                key: `${Date.now()}-rejected-${position}-${file.name}`,
+                name: file.name,
+                progress: 0,
+                message: 'Nepodporovaný súbor',
+                status: 'failed' as const,
+            }));
         const queued = images.map((file, position) => ({
             key: `${Date.now()}-${position}-${file.name}`,
             name: file.name,
@@ -75,55 +101,66 @@ export function PhotoManager({
 
         setUploads((current) => [
             ...current.filter((upload) => upload.status !== 'done'),
+            ...rejected,
             ...queued,
         ]);
+
+        let uploadedCount = 0;
 
         for (const [position, file] of images.entries()) {
             const { key } = queued[position];
             updateUpload(key, { status: 'uploading' });
 
-            await new Promise<void>((resolve) => {
-                router.post(
-                    PhotoController.store.url(album.id),
-                    { photo: file },
-                    {
-                        forceFormData: true,
-                        preserveScroll: true,
-                        preserveState: true,
-                        onProgress: (event) =>
-                            updateUpload(key, {
-                                progress: Math.round(event?.percentage ?? 0),
-                            }),
-                        onSuccess: (page) => {
-                            const flash = (
-                                page as { flash?: { toast?: FlashToast } }
-                            ).flash;
-                            const message =
-                                page.props.errors?.photo ??
-                                (flash?.toast?.type === 'error'
-                                    ? flash.toast.message
-                                    : undefined);
-                            updateUpload(key, {
-                                status: message ? 'failed' : 'done',
-                                message,
-                                progress: 100,
-                            });
-                        },
-                        onError: (errors) =>
-                            updateUpload(key, {
-                                status: 'failed',
-                                message: errors.photo,
-                            }),
-                        onFinish: () => resolve(),
+            http.transform(() => ({ photo: file }));
+
+            try {
+                await http.submit(PhotoController.store(album.id), {
+                    onProgress: (event) =>
+                        updateUpload(key, {
+                            progress: Math.round(event.percentage ?? 0),
+                        }),
+                    onSuccess: () => {
+                        uploadedCount++;
+                        updateUpload(key, { status: 'done', progress: 100 });
                     },
-                );
-            });
+                    onError: (errors) =>
+                        updateUpload(key, {
+                            status: 'failed',
+                            message: errors.photo,
+                        }),
+                });
+            } catch (error) {
+                const data =
+                    error instanceof Object && 'response' in error
+                        ? (error.response as { data?: string }).data
+                        : undefined;
+                let message: string | undefined;
+
+                try {
+                    message = data ? JSON.parse(data).message : undefined;
+                } catch {
+                    message = undefined;
+                }
+
+                updateUpload(key, { status: 'failed', message });
+            }
+
+            router.reload({ only: ['album', 'photos'] });
+        }
+
+        if (uploadedCount > 0) {
+            // Exception to the flash-only rule: uploads go through useHttp, not an Inertia visit, so no server flash is rendered.
+            toast.success(
+                uploadedCount === 1
+                    ? 'Fotka bola nahraná.'
+                    : 'Fotky boli nahrané.',
+            );
         }
     };
 
     const saveOrder = (ids: number[]) =>
         router.patch(
-            PhotoController.reorder.url(album.id),
+            PhotoController.reorder(album.id),
             { ids },
             { preserveScroll: true },
         );
@@ -207,11 +244,7 @@ export function PhotoManager({
                     disabled={isUploading}
                     onClick={() => fileInput.current?.click()}
                 >
-                    {isUploading ? (
-                        <Loader2 className="animate-spin" />
-                    ) : (
-                        <ImagePlus />
-                    )}
+                    {isUploading ? <Spinner /> : <ImagePlus />}
                     Vybrať fotky
                 </Button>
                 <input
@@ -230,12 +263,13 @@ export function PhotoManager({
             </div>
 
             {uploads.length > 0 && (
-                <ul className="grid gap-2" aria-live="polite">
+                <ul className="grid gap-2">
                     {uploads.map((upload) => (
                         <li key={upload.key} className="grid gap-1 text-sm">
                             <div className="flex justify-between gap-3">
                                 <span className="truncate">{upload.name}</span>
                                 <span
+                                    aria-live="polite"
                                     className={cn(
                                         'shrink-0 text-muted-foreground',
                                         upload.status === 'failed' &&
@@ -251,6 +285,25 @@ export function PhotoManager({
                                         }[upload.status]
                                     }
                                 </span>
+                                {upload.status === 'failed' && (
+                                    <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="icon"
+                                        className="-my-3 size-11 shrink-0"
+                                        aria-label={`Zavrieť chybu: ${upload.name}`}
+                                        onClick={() =>
+                                            setUploads((current) =>
+                                                current.filter(
+                                                    (item) =>
+                                                        item.key !== upload.key,
+                                                ),
+                                            )
+                                        }
+                                    >
+                                        <X />
+                                    </Button>
+                                )}
                             </div>
                             <Progress value={upload.progress} className="h-1" />
                             {upload.status === 'failed' && upload.message && (
@@ -293,11 +346,11 @@ export function PhotoManager({
                             >
                                 <button
                                     type="button"
-                                    onClick={() => setEditing(photo)}
+                                    onClick={() => setEditingId(photo.id)}
                                     className="relative block aspect-square w-full overflow-hidden bg-photo-bg"
                                     aria-label={`Upraviť fotku ${position + 1}`}
                                 >
-                                    {photo.thumb ? (
+                                    {photo.isReady && photo.thumb ? (
                                         <img
                                             src={photo.thumb}
                                             alt={photo.alt ?? ''}
@@ -334,6 +387,7 @@ export function PhotoManager({
                                             <Button
                                                 variant="ghost"
                                                 size="icon"
+                                                className="size-11"
                                                 aria-label="Posunúť dopredu"
                                                 disabled={position === 0}
                                                 onClick={() =>
@@ -347,6 +401,7 @@ export function PhotoManager({
                                             <Button
                                                 variant="ghost"
                                                 size="icon"
+                                                className="size-11"
                                                 aria-label="Posunúť dozadu"
                                                 disabled={
                                                     position ===
@@ -371,11 +426,12 @@ export function PhotoManager({
                                             <Button
                                                 variant="ghost"
                                                 size="icon"
+                                                className="size-11"
                                                 aria-label="Nastaviť ako obálku albumu"
                                                 disabled={isCover}
                                                 onClick={() =>
                                                     router.patch(
-                                                        AlbumController.cover.url(
+                                                        AlbumController.cover(
                                                             album.id,
                                                         ),
                                                         { photo_id: photo.id },
@@ -399,7 +455,7 @@ export function PhotoManager({
                                                 description="Fotka sa odstráni z albumu aj z webu. Túto akciu nie je možné vrátiť."
                                                 onConfirm={() =>
                                                     router.delete(
-                                                        PhotoController.destroy.url(
+                                                        PhotoController.destroy(
                                                             photo.id,
                                                         ),
                                                         {
@@ -411,6 +467,7 @@ export function PhotoManager({
                                                 <Button
                                                     variant="ghost"
                                                     size="icon"
+                                                    className="size-11"
                                                     aria-label="Zmazať fotku"
                                                 >
                                                     <Trash2 className="text-destructive" />
@@ -429,7 +486,7 @@ export function PhotoManager({
                 <PhotoDialog
                     key={editing.id}
                     photo={editing}
-                    onClose={() => setEditing(null)}
+                    onClose={() => setEditingId(null)}
                 />
             )}
         </section>
@@ -451,9 +508,14 @@ function PhotoDialog({
     const [alt, setAlt] = useState(photo.alt ?? '');
     const [focal, setFocal] = useState({ x: photo.focalX, y: photo.focalY });
     const [saving, setSaving] = useState(false);
+    const [errors, setErrors] = useState<Record<string, string>>({});
     const position = `${focal.x}% ${focal.y}%`;
 
     const pickFocal = (event: MouseEvent<HTMLButtonElement>) => {
+        if (event.detail === 0) {
+            return;
+        }
+
         const box = event.currentTarget.getBoundingClientRect();
         setFocal({
             x: Math.round(((event.clientX - box.left) / box.width) * 100),
@@ -461,14 +523,35 @@ function PhotoDialog({
         });
     };
 
+    const nudgeFocal = (event: KeyboardEvent<HTMLButtonElement>) => {
+        const step = event.shiftKey ? 1 : 5;
+        const delta = {
+            ArrowLeft: [-step, 0],
+            ArrowRight: [step, 0],
+            ArrowUp: [0, -step],
+            ArrowDown: [0, step],
+        }[event.key];
+
+        if (!delta) {
+            return;
+        }
+
+        event.preventDefault();
+        setFocal((current) => ({
+            x: Math.min(100, Math.max(0, current.x + delta[0])),
+            y: Math.min(100, Math.max(0, current.y + delta[1])),
+        }));
+    };
+
     const save = () =>
         router.patch(
-            PhotoController.update.url(photo.id),
+            PhotoController.update(photo.id),
             { alt, focal_x: focal.x, focal_y: focal.y },
             {
                 preserveScroll: true,
                 onStart: () => setSaving(true),
                 onFinish: () => setSaving(false),
+                onError: setErrors,
                 onSuccess: onClose,
             },
         );
@@ -488,8 +571,9 @@ function PhotoDialog({
                     <button
                         type="button"
                         onClick={pickFocal}
+                        onKeyDown={nudgeFocal}
                         className="relative w-full cursor-crosshair bg-photo-bg"
-                        aria-label="Nastaviť bod záujmu"
+                        aria-label={`Ohnisko fotky, posúvajte šípkami. Vodorovne ${focal.x} %, zvisle ${focal.y} %`}
                     >
                         {photo.thumb && (
                             <img
@@ -548,6 +632,9 @@ function PhotoDialog({
                         placeholder="Nevesta s kyticou lúčnych kvetov a oranžových kál"
                         onChange={(event) => setAlt(event.target.value)}
                     />
+                    <InputError message={errors.alt} />
+                    <InputError message={errors.focal_x} />
+                    <InputError message={errors.focal_y} />
                 </div>
 
                 <DialogFooter>
@@ -555,7 +642,7 @@ function PhotoDialog({
                         Zrušiť
                     </Button>
                     <Button onClick={save} disabled={saving}>
-                        {saving && <Loader2 className="animate-spin" />}
+                        {saving && <Spinner />}
                         Uložiť
                     </Button>
                 </DialogFooter>

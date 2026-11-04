@@ -84,6 +84,10 @@ export default function GalleryIndex({
                                 className="font-serif text-[21px] text-plum italic underline decoration-1 underline-offset-6 hover:text-plum-hover"
                             >
                                 Zatiaľ nás nájdete na Instagrame →
+                                <span className="sr-only">
+                                    {' '}
+                                    (otvorí sa v novom okne)
+                                </span>
                             </a>
                         )}
                     </PaperCard>

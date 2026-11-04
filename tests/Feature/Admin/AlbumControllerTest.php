@@ -5,6 +5,7 @@ use App\Models\Album;
 use App\Models\Photo;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -44,6 +45,17 @@ test('the album list filters by title and type', function () {
             ->where('albums.0.title', 'Wild West'));
 });
 
+test('the album list defaults to the gallery order', function () {
+    $older = Album::factory()->create(['sort_order' => 1, 'wedding_date' => '2025-01-01']);
+    $newer = Album::factory()->create(['sort_order' => 1, 'wedding_date' => '2026-01-01']);
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('admin.albums.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('albums.0.id', $newer->id)
+            ->where('albums.1.id', $older->id));
+});
+
 test('creating an album derives the slug from the title and opens the editor', function () {
     $response = $this->actingAs(User::factory()->create())
         ->post(route('admin.albums.store'), [
@@ -61,6 +73,17 @@ test('creating an album derives the slug from the title and opens the editor', f
         ->and($album->type)->toBe(AlbumType::Wedding)
         ->and($album->is_published)->toBeTrue()
         ->and($album->wedding_date->format('Y-m-d'))->toBe('2025-06-14');
+});
+
+test('creating an album trims a trailing dash from a typed slug', function () {
+    $this->actingAs(User::factory()->create())
+        ->post(route('admin.albums.store'), [
+            'title' => 'Anna a Jakub',
+            'slug' => 'anna-a-jakub-',
+            'type' => 'wedding',
+        ]);
+
+    expect(Album::query()->sole()->slug)->toBe('anna-a-jakub');
 });
 
 test('creating an album requires a title and a unique slug', function () {
@@ -166,7 +189,7 @@ test('deleting an album removes its photos files from both disks', function () {
     Storage::disk('public')->assertMissing($variantPath);
 });
 
-test('updating an album keeps its cover photo', function () {
+test('updating an album keeps its cover photo and ignores a posted cover_photo_id', function () {
     $album = Album::factory()->create();
     $photo = Photo::factory()->for($album)->create();
     $album->update(['cover_photo_id' => $photo->id]);
@@ -177,10 +200,65 @@ test('updating an album keeps its cover photo', function () {
             'slug' => $album->slug,
             'type' => 'wedding',
             'is_published' => '1',
-            'cover_photo_id' => $photo->id,
+            'cover_photo_id' => 999999,
         ])
         ->assertSessionHasNoErrors();
 
     expect($album->refresh()->cover_photo_id)->toBe($photo->id)
         ->and($album->title)->toBe('Nový názov');
+});
+
+test('a failing write logs the error and flashes an error toast', function () {
+    $album = Album::factory()->draft()->create();
+    Album::updating(fn () => throw new RuntimeException('Disk on fire'));
+    Log::spy();
+
+    $this->actingAs(User::factory()->create())
+        ->from(route('admin.albums.index'))
+        ->patch(route('admin.albums.publish', $album), ['value' => true])
+        ->assertRedirect(route('admin.albums.index'))
+        ->assertInertiaFlash('toast', ['type' => 'error', 'message' => 'Zmenu sa nepodarilo uložiť.']);
+
+    Log::shouldHaveReceived('error')->once()
+        ->withArgs(fn (string $message, array $context) => $message === 'Zmenu sa nepodarilo uložiť.'
+            && $context['exception_message'] === 'Disk on fire');
+    expect($album->refresh()->is_published)->toBeFalse();
+});
+
+test('updating an album without the carousel flag clears it', function () {
+    $album = Album::factory()->homepageCarousel()->create();
+
+    $this->actingAs(User::factory()->create())
+        ->patch(route('admin.albums.update', $album), [
+            'title' => $album->title,
+            'slug' => $album->slug,
+            'type' => 'wedding',
+            'is_published' => '1',
+        ])
+        ->assertSessionHasNoErrors();
+
+    expect($album->refresh()->is_homepage_carousel)->toBeFalse();
+});
+
+test('moving an album at the edge of the list changes nothing', function () {
+    $first = Album::factory()->create(['sort_order' => 1]);
+    $last = Album::factory()->create(['sort_order' => 2]);
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->patch(route('admin.albums.move', $first), ['direction' => 'up'])->assertRedirect();
+    $this->actingAs($user)->patch(route('admin.albums.move', $last), ['direction' => 'down'])->assertRedirect();
+
+    expect(Album::query()->orderBy('sort_order')->pluck('id')->all())->toBe([$first->id, $last->id])
+        ->and($first->refresh()->sort_order)->toBe(1)
+        ->and($last->refresh()->sort_order)->toBe(2);
+});
+
+test('unpublishing hides the album', function () {
+    $album = Album::factory()->create();
+
+    $this->actingAs(User::factory()->create())
+        ->patch(route('admin.albums.publish', $album), ['value' => false])
+        ->assertInertiaFlash('toast', ['type' => 'success', 'message' => 'Album je skrytý.']);
+
+    expect($album->refresh()->is_published)->toBeFalse();
 });

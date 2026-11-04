@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { ExternalLink, Images, Inbox, LayoutGrid } from 'lucide-react';
+import { ExternalLink, Images, Inbox, LayoutGrid, Users } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -16,6 +16,7 @@ import {
 import { dashboard, index } from '@/routes';
 import { index as albumsIndex } from '@/routes/admin/albums';
 import { index as inquiriesIndex } from '@/routes/admin/inquiries';
+import { index as usersIndex } from '@/routes/admin/users';
 import type { NavItem } from '@/types';
 
 const mainNavItems: NavItem[] = [
@@ -34,6 +35,11 @@ const mainNavItems: NavItem[] = [
         title: 'Dopyty',
         href: inquiriesIndex(),
         icon: Inbox,
+    },
+    {
+        title: 'Používatelia',
+        href: usersIndex(),
+        icon: Users,
     },
 ];
 

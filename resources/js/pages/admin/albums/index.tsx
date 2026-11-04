@@ -17,7 +17,6 @@ import {
     SortableHeader,
     useListQuery,
 } from '@/components/admin/list-controls';
-import type { ListMeta, ListOption } from '@/components/admin/list-controls';
 import Heading from '@/components/heading';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -52,19 +51,14 @@ export default function AlbumsIndex({
     sort,
 }: {
     albums: App.Data.Admin.AlbumRowData[];
-    meta: ListMeta;
-    typeOptions: ListOption[];
+    meta: App.Data.Admin.ListMetaData;
+    typeOptions: App.Data.Admin.OptionData[];
     filters: App.Data.Admin.AlbumFilterData;
     sort: string | null;
 }) {
     const list = useListQuery(index.url(), { ...filters }, sort);
     const canReorder =
         !list.isFiltered && meta.lastPage === 1 && albums.length > 1;
-
-    const patch = (
-        route: { url: string },
-        data: Record<string, string | boolean>,
-    ) => router.patch(route.url, data, { preserveScroll: true });
 
     return (
         <>
@@ -199,18 +193,22 @@ export default function AlbumsIndex({
                                                         <Button
                                                             variant="ghost"
                                                             size="icon"
+                                                            className="size-11"
                                                             aria-label={`Posunúť ${album.title} vyššie`}
                                                             disabled={
                                                                 position === 0
                                                             }
                                                             onClick={() =>
-                                                                patch(
+                                                                router.patch(
                                                                     AlbumController.move(
                                                                         album.id,
                                                                     ),
                                                                     {
                                                                         direction:
                                                                             'up',
+                                                                    },
+                                                                    {
+                                                                        preserveScroll: true,
                                                                     },
                                                                 )
                                                             }
@@ -222,6 +220,7 @@ export default function AlbumsIndex({
                                                         <Button
                                                             variant="ghost"
                                                             size="icon"
+                                                            className="size-11"
                                                             aria-label={`Posunúť ${album.title} nižšie`}
                                                             disabled={
                                                                 position ===
@@ -229,13 +228,16 @@ export default function AlbumsIndex({
                                                                     1
                                                             }
                                                             onClick={() =>
-                                                                patch(
+                                                                router.patch(
                                                                     AlbumController.move(
                                                                         album.id,
                                                                     ),
                                                                     {
                                                                         direction:
                                                                             'down',
+                                                                    },
+                                                                    {
+                                                                        preserveScroll: true,
                                                                     },
                                                                 )
                                                             }
@@ -296,6 +298,7 @@ export default function AlbumsIndex({
                                                     }
                                                 >
                                                     <Switch
+                                                        className="relative after:absolute after:-inset-x-1.5 after:-inset-y-[13px] after:content-['']"
                                                         checked={
                                                             album.isPublished
                                                         }
@@ -303,12 +306,15 @@ export default function AlbumsIndex({
                                                         onCheckedChange={(
                                                             checked,
                                                         ) =>
-                                                            patch(
+                                                            router.patch(
                                                                 AlbumController.publish(
                                                                     album.id,
                                                                 ),
                                                                 {
                                                                     value: checked,
+                                                                },
+                                                                {
+                                                                    preserveScroll: true,
                                                                 },
                                                             )
                                                         }
@@ -322,6 +328,7 @@ export default function AlbumsIndex({
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
+                                                        className="size-11"
                                                         asChild
                                                     >
                                                         <Link
@@ -340,7 +347,7 @@ export default function AlbumsIndex({
                                                         description="Zmažú sa aj všetky jeho fotky. Túto akciu nie je možné vrátiť."
                                                         onConfirm={() =>
                                                             router.delete(
-                                                                AlbumController.destroy.url(
+                                                                AlbumController.destroy(
                                                                     album.id,
                                                                 ),
                                                                 {
@@ -352,6 +359,7 @@ export default function AlbumsIndex({
                                                         <Button
                                                             variant="ghost"
                                                             size="icon"
+                                                            className="size-11"
                                                             aria-label={`Zmazať ${album.title}`}
                                                         >
                                                             <Trash2 className="text-destructive" />

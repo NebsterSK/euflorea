@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Imagick;
 use RuntimeException;
+use Throwable;
 
 /**
  * The single entry point for new photos (admin uploads and the initial
@@ -26,7 +27,7 @@ class AddPhotoToAlbum
     /**
      * Largest accepted source, guarding against decompression bombs.
      */
-    public const int MaxSourcePixels = 100_000_000;
+    public const int MaxSourcePixels = 64_000_000;
 
     public const int MaxSourceEdge = 20_000;
 
@@ -69,6 +70,10 @@ class AddPhotoToAlbum
     {
         $this->assertReasonableGeometry($sourcePath);
 
+        Imagick::setResourceLimit(Imagick::RESOURCETYPE_MEMORY, 256 * 1024 * 1024);
+        Imagick::setResourceLimit(Imagick::RESOURCETYPE_MAP, 512 * 1024 * 1024);
+        Imagick::setResourceLimit(Imagick::RESOURCETYPE_DISK, 1024 * 1024 * 1024);
+
         $image = new Imagick($sourcePath);
         $image->setIteratorIndex(0);
         $image->autoOrient();
@@ -92,8 +97,22 @@ class AddPhotoToAlbum
 
         $cleanPath = tempnam(sys_get_temp_dir(), 'photo-');
 
-        if ($cleanPath === false || ! $image->writeImage('jpeg:'.$cleanPath)) {
-            if ($cleanPath !== false && is_file($cleanPath)) {
+        if ($cleanPath === false) {
+            throw new RuntimeException('Could not write the cleaned image.');
+        }
+
+        try {
+            $isWritten = $image->writeImage('jpeg:'.$cleanPath);
+        } catch (Throwable $exception) {
+            if (is_file($cleanPath)) {
+                unlink($cleanPath);
+            }
+
+            throw $exception;
+        }
+
+        if (! $isWritten) {
+            if (is_file($cleanPath)) {
                 unlink($cleanPath);
             }
 

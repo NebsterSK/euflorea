@@ -30,3 +30,34 @@ test('an inquiry can be marked handled and reopened', function () {
     $this->actingAs($user)->patch(route('admin.inquiries.update', $inquiry), ['value' => false]);
     expect($inquiry->refresh()->handled_at)->toBeNull();
 });
+
+test('inquiries are searched by name, email and venue', function () {
+    Inquiry::factory()->create(['name' => 'Anna Kováčová', 'email' => 'anna@example.com', 'venue' => 'Kaštieľ']);
+    Inquiry::factory()->create(['name' => 'Peter Malý', 'email' => 'peter@example.com', 'venue' => 'Mlyn Zlatno']);
+    $user = User::factory()->create();
+
+    foreach (['Kováč', 'peter@', 'zlatno'] as $term) {
+        $this->actingAs($user)
+            ->get(route('admin.inquiries.index', ['filter' => ['search' => $term]]))
+            ->assertInertia(fn (Assert $page) => $page->has('inquiries', 1));
+    }
+
+    $this->actingAs($user)
+        ->get(route('admin.inquiries.index', ['filter' => ['search' => 'nikto']]))
+        ->assertInertia(fn (Assert $page) => $page->has('inquiries', 0));
+});
+
+test('inquiries can be sorted by name', function () {
+    Inquiry::factory()->create(['name' => 'Beáta']);
+    Inquiry::factory()->create(['name' => 'Adam']);
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('admin.inquiries.index', ['sort' => 'name']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('inquiries.0.name', 'Adam')
+            ->where('inquiries.1.name', 'Beáta'));
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('admin.inquiries.index', ['sort' => '-name']))
+        ->assertInertia(fn (Assert $page) => $page->where('inquiries.0.name', 'Beáta'));
+});

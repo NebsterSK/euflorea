@@ -42,39 +42,47 @@ export default function GalleryShow({
             </header>
 
             <div className="mx-auto max-w-page px-4 lg:px-10">
-                <ul className="columns-1 gap-4 md:columns-2 lg:columns-3 lg:gap-6">
-                    {album.photos.map((photo, position) => (
-                        <li
-                            key={photo.id}
-                            className="mb-4 break-inside-avoid lg:mb-6"
-                        >
-                            <button
-                                ref={(element) => {
-                                    triggers.current[position] = element;
-                                }}
-                                type="button"
-                                onClick={() => {
-                                    lastOpened.current = position;
-                                    setOpenIndex(position);
-                                }}
-                                aria-label={`Zväčšiť fotku ${position + 1} z ${album.photos.length}${photo.alt ? `: ${photo.alt}` : ''}`}
-                                className="block w-full reveal bg-paper-card p-1.5 shadow-card-sm transition-[translate,box-shadow] duration-500 ease-soft hover:-translate-y-0.5 hover:shadow-card lg:p-2"
+                {album.photos.length === 0 ? (
+                    <p className="text-copy text-text">
+                        Fotky práve pripravujeme.
+                    </p>
+                ) : (
+                    <ul className="columns-1 gap-4 md:columns-2 lg:columns-3 lg:gap-6">
+                        {album.photos.map((photo, position) => (
+                            <li
+                                key={photo.id}
+                                className="mb-4 break-inside-avoid lg:mb-6"
                             >
-                                <img
-                                    src={photo.src}
-                                    srcSet={photo.srcset}
-                                    sizes="(min-width: 1320px) 400px, (min-width: 1024px) 31vw, (min-width: 768px) 46vw, 92vw"
-                                    width={photo.width}
-                                    height={photo.height}
-                                    alt={photo.alt}
-                                    loading={position < 3 ? 'eager' : 'lazy'}
-                                    decoding="async"
-                                    className="block h-auto w-full bg-photo-bg"
-                                />
-                            </button>
-                        </li>
-                    ))}
-                </ul>
+                                <button
+                                    ref={(element) => {
+                                        triggers.current[position] = element;
+                                    }}
+                                    type="button"
+                                    onClick={() => {
+                                        lastOpened.current = position;
+                                        setOpenIndex(position);
+                                    }}
+                                    aria-label={`Zväčšiť fotku ${position + 1} z ${album.photos.length}${photo.alt ? `: ${photo.alt}` : ''}`}
+                                    className="block w-full reveal bg-paper-card p-1.5 shadow-card-sm transition-[translate,box-shadow] duration-500 ease-soft hover:-translate-y-0.5 hover:shadow-card lg:p-2"
+                                >
+                                    <img
+                                        src={photo.src}
+                                        srcSet={photo.srcset}
+                                        sizes="(min-width: 1320px) 400px, (min-width: 1024px) 31vw, (min-width: 768px) 46vw, 92vw"
+                                        width={photo.width}
+                                        height={photo.height}
+                                        alt={photo.alt}
+                                        loading={
+                                            position < 3 ? 'eager' : 'lazy'
+                                        }
+                                        decoding="async"
+                                        className="block h-auto w-full bg-photo-bg"
+                                    />
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                )}
 
                 {next && (
                     <nav

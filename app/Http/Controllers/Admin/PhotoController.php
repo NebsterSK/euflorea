@@ -9,16 +9,19 @@ use App\Http\Requests\Admin\StorePhotoRequest;
 use App\Http\Requests\Admin\UpdatePhotoRequest;
 use App\Models\Album;
 use App\Models\Photo;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
 class PhotoController extends Controller
 {
     /**
-     * Upload one photo into the album (the editor sends files one by one).
+     * Upload one photo into the album (the editor sends files one by one,
+     * outside the Inertia visit stream, so it gets JSON / 204 back).
      */
-    public function store(StorePhotoRequest $request, Album $album, AddPhotoToAlbum $addPhoto): RedirectResponse
+    public function store(StorePhotoRequest $request, Album $album, AddPhotoToAlbum $addPhoto): RedirectResponse|JsonResponse|Response
     {
         $data = $request->toData();
 
@@ -29,10 +32,13 @@ class PhotoController extends Controller
                 $album->update(['cover_photo_id' => $photo->id]);
             }
         } catch (Throwable $exception) {
-            return $this->failedWrite($exception, 'Fotku '.$data->photo->getClientOriginalName().' sa nepodarilo nahrať.');
+            $message = 'Fotku '.$data->photo->getClientOriginalName().' sa nepodarilo nahrať.';
+            $redirect = $this->failedWrite($exception, $message);
+
+            return $request->expectsJson() ? response()->json(['message' => $message], 500) : $redirect;
         }
 
-        return back();
+        return $request->expectsJson() ? response()->noContent() : back();
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Site;
 
+use App\Data\Admin\OptionData;
 use App\Data\Site\ContactPersonData;
 use App\Enums\GuestCount;
 use App\Enums\Service;
@@ -29,22 +30,21 @@ class ContactController extends Controller
     public function show(
         #[Config('site.contact.people')] array $people,
         #[Config('site.contact.email')] ?string $email,
-    ): Response
-    {
+    ): Response {
         Head::title('Kontakt')
             ->description('Plánujete svadbu? Napíšte Euflorea termín a miesto a ozveme sa do dvoch dní.');
 
         return Inertia::render('site/contact', [
             'email' => $email ?: null,
             'people' => ContactPersonData::collect($people),
-            'guestOptions' => array_map(
-                fn (GuestCount $count): array => ['value' => $count->value, 'label' => $count->label()],
+            'guestOptions' => OptionData::collect(array_map(
+                fn (GuestCount $count): OptionData => new OptionData($count->value, $count->label()),
                 GuestCount::cases(),
-            ),
-            'serviceOptions' => array_map(
-                fn (Service $service): array => ['value' => $service->value, 'label' => $service->label()],
+            )),
+            'serviceOptions' => OptionData::collect(array_map(
+                fn (Service $service): OptionData => new OptionData($service->value, $service->label()),
                 Service::cases(),
-            ),
+            )),
         ]);
     }
 

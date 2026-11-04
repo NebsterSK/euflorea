@@ -18,6 +18,7 @@ See `PRODUCT.md` for the product specification (users, features, domain, busines
 ## Tooling
 
 - Don't run Pint, Larastan, or `vp check` (lint/format) unless asked.
+- To format files you touched, use `npx vp fmt <files>` (oxfmt with the config in `vite.config.ts`). Never `npx prettier`: there is no Prettier config, so it rewrites quotes and indentation.
 
 ## Git
 
@@ -59,7 +60,7 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 
 ## Frontend Bundling
 
-- If a frontend change doesn't show in the UI or you get a "Unable to locate file in Vite manifest" error, run `npm run build` or ask the user to run `npm run dev` or `composer run dev`.
+- If a frontend change doesn't show in the UI or you get a "Unable to locate file in Vite manifest" error, run `npm run build` or ask the user to run `npm run dev`.
 
 ## Documentation Files
 

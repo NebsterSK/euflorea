@@ -2,9 +2,12 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Actions\Albums\AddPhotoToAlbum;
 use App\Data\Admin\PhotoUploadData;
+use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\UploadedFile;
 
 class StorePhotoRequest extends FormRequest
 {
@@ -16,7 +19,20 @@ class StorePhotoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'photo' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:25600'],
+            'photo' => [
+                'required',
+                'file',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:25600',
+                function (string $attribute, mixed $value, Closure $fail): void {
+                    $size = $value instanceof UploadedFile ? @getimagesize($value->getRealPath()) : false;
+
+                    if ($size !== false && $size[0] * $size[1] > AddPhotoToAlbum::MaxSourcePixels) {
+                        $fail('Fotka je príliš veľká, maximum je 64 megapixelov.');
+                    }
+                },
+            ],
         ];
     }
 

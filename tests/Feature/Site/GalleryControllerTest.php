@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Album;
+use App\Models\Photo;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('the gallery lists published albums in their order and hides drafts and the carousel', function () {
@@ -42,3 +43,15 @@ test('draft, carousel and unknown albums return 404', function (string $slug) {
     'homepage carousel' => 'uvodna-stranka',
     'unknown' => 'neexistuje',
 ]);
+
+test('an album without ready photos still renders with an empty photo list', function () {
+    $album = Album::factory()->create();
+    Photo::factory()->for($album)->create();
+
+    $this->get(route('gallery.show', $album->slug))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('site/gallery/show')
+            ->where('album.title', $album->title)
+            ->where('album.photos', []));
+});

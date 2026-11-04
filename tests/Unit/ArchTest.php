@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Requests\Settings\ProfileDeleteRequest;
 use App\Http\Requests\Settings\TwoFactorAuthenticationRequest;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -20,7 +19,6 @@ arch('form requests carrying a payload map it to a Data object')
     ->classes()
     ->toHaveMethod('toData')
     ->ignoring([
-        ProfileDeleteRequest::class,
         TwoFactorAuthenticationRequest::class,
     ]);
 

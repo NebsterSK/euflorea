@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AlbumController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InquiryController;
 use App\Http\Controllers\Admin\PhotoController;
+use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth'])->prefix('admin')->group(function () {
@@ -22,5 +23,7 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
 
         Route::get('inquiries', [InquiryController::class, 'index'])->name('inquiries.index');
         Route::patch('inquiries/{inquiry}', [InquiryController::class, 'update'])->name('inquiries.update');
+
+        Route::get('users', [UserController::class, 'index'])->name('users.index');
     });
 });

@@ -9,15 +9,7 @@ import { index as inquiriesIndex } from '@/routes/admin/inquiries';
 export default function Dashboard({
     stats,
     carouselAlbumId,
-}: {
-    stats: {
-        albums: number;
-        published: number;
-        photos: number;
-        openInquiries: number;
-    };
-    carouselAlbumId: number | null;
-}) {
+}: App.Data.Admin.DashboardData) {
     const cards = [
         {
             label: 'Albumy',

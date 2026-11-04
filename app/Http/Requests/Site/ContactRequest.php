@@ -7,6 +7,7 @@ use App\Enums\GuestCount;
 use App\Enums\Service;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class ContactRequest extends FormRequest
@@ -71,7 +72,7 @@ class ContactRequest extends FormRequest
             'services' => array_values(array_unique($validated['services'] ?? [])),
             'is_spam' => filled($validated['fax_number_confirm'] ?? null),
             'ip' => $this->ip(),
-            'user_agent' => substr((string) $this->userAgent(), 0, 255),
+            'user_agent' => Str::limit($this->userAgent() ?? '', 255, ''),
         ]);
     }
 }

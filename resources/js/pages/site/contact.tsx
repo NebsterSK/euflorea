@@ -4,8 +4,6 @@ import { Eyebrow, PaperCard } from '@/components/site/paper';
 import { SocialCard } from '@/components/site/social-card';
 import { cn } from '@/lib/utils';
 
-type Option = { value: string; label: string };
-
 const personTilts = ['-rotate-[0.7deg]', 'rotate-[0.6deg]'];
 
 export default function Contact({
@@ -16,8 +14,8 @@ export default function Contact({
 }: {
     email: string | null;
     people: App.Data.Site.ContactPersonData[];
-    guestOptions: Option[];
-    serviceOptions: Option[];
+    guestOptions: App.Data.Admin.OptionData[];
+    serviceOptions: App.Data.Admin.OptionData[];
 }) {
     const { social } = usePage().props;
 
@@ -53,6 +51,10 @@ export default function Contact({
                                             className="text-plum underline underline-offset-3 hover:text-plum-hover"
                                         >
                                             na Instagrame
+                                            <span className="sr-only">
+                                                {' '}
+                                                (otvorí sa v novom okne)
+                                            </span>
                                         </a>
                                     </>
                                 )}
@@ -84,7 +86,7 @@ export default function Contact({
                                         {person.phone && (
                                             <a
                                                 href={`tel:${person.phone.replace(/\s+/g, '')}`}
-                                                className="mt-2 py-1 text-lead text-plum underline-offset-4 select-all hover:underline"
+                                                className="mt-2 inline-flex min-h-11 items-center text-lead text-plum underline-offset-4 select-all hover:underline"
                                             >
                                                 {person.phone}
                                             </a>
@@ -92,7 +94,7 @@ export default function Contact({
                                         {person.email && (
                                             <a
                                                 href={`mailto:${person.email}`}
-                                                className="py-1 text-lead break-all text-plum underline-offset-4 select-all hover:underline"
+                                                className="inline-flex min-h-11 items-center text-lead break-all text-plum underline-offset-4 select-all hover:underline"
                                             >
                                                 {person.email}
                                             </a>

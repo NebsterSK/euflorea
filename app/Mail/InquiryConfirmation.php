@@ -21,7 +21,7 @@ class InquiryConfirmation extends Mailable implements ShouldQueue
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Ďakujeme za správu, Euflorea');
+        return new Envelope(subject: 'Euflorea: ďakujeme za správu');
     }
 
     public function content(): Content

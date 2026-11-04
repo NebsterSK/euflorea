@@ -10,6 +10,13 @@
             }
         </style>
 
+        {{-- Lets scroll reveals hide content only when they can show it again (see scroll-reveal.ts). --}}
+        <script>
+            if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.documentElement.classList.add('reveal-ready');
+            }
+        </script>
+
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
         @head

@@ -142,14 +142,14 @@ test('a filled honeypot looks successful but stores and sends nothing', function
         && ! array_key_exists('message', $context))->once();
 });
 
-test('the sixth inquiry within an hour from one address is refused with a message', function () {
-    foreach (range(1, 5) as $attempt) {
+test('the sixteenth inquiry within an hour from one address is refused with a message', function () {
+    foreach (range(1, 15) as $attempt) {
         $this->post(route('contact.send'), inquiryPayload())->assertSessionHasNoErrors();
     }
 
     $this->post(route('contact.send'), inquiryPayload())->assertSessionHasErrors('form');
 
-    expect(Inquiry::query()->count())->toBe(5);
+    expect(Inquiry::query()->count())->toBe(15);
 });
 
 test('inquiry mails render user text literally, without links or images', function () {
@@ -166,4 +166,30 @@ test('inquiry mails render user text literally, without links or images', functi
             ->not->toContain('href="https://evil.test')
             ->not->toContain('src="https://evil.test');
     }
+});
+
+test('inquiry mails escape ampersands and angle brackets exactly once', function () {
+    $inquiry = Inquiry::factory()->make([
+        'name' => 'Eva & Tomáš',
+        'message' => 'Ďakujeme <3',
+    ]);
+
+    foreach ([new InquiryReceived($inquiry), new InquiryConfirmation($inquiry)] as $mailable) {
+        $html = $mailable->render();
+
+        expect($html)
+            ->toContain('Eva &amp; Tomáš')
+            ->toContain('&lt;3')
+            ->not->toContain('&amp;amp;')
+            ->not->toContain('&amp;lt;');
+    }
+});
+
+test('a sent wedding date is dropped when the couple says the date is unknown', function () {
+    $this->post(route('contact.send'), inquiryPayload(['date_unknown' => '1']))
+        ->assertSessionHasNoErrors();
+
+    expect(Inquiry::query()->sole())
+        ->wedding_date->toBeNull()
+        ->date_unknown->toBeTrue();
 });

@@ -20,3 +20,12 @@ test('password confirmation requires authentication', function () {
 
     $response->assertRedirect(route('login'));
 });
+
+test('password and fortify messages are translated to Slovak', function () {
+    app()->setLocale('sk');
+
+    expect(__('validation.confirmed', ['attribute' => 'heslo']))->toBe('Potvrdenie poľa heslo sa nezhoduje.')
+        ->and(__('validation.password.uncompromised', ['attribute' => 'heslo']))->toContain('uniknutých')
+        ->and(__('The provided password was incorrect.'))->toBe('Zadané heslo nie je správne.')
+        ->and(__('All rights reserved.'))->toBe('Všetky práva vyhradené.');
+});

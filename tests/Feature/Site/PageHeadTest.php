@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\Album;
+use Illuminate\Session\TokenMismatchException;
+use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('album pages render their title and description into the document head for crawlers', function () {
@@ -42,4 +44,23 @@ test('unknown pages show the branded 404 page', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('site/error')
             ->where('status', 404));
+});
+
+test('too many requests show the branded 429 page', function () {
+    Route::get('/test-429', fn () => abort(429))->middleware('web');
+
+    $this->get('/test-429')
+        ->assertStatus(429)
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('site/error')
+            ->where('status', 429));
+});
+
+test('an expired session redirects back with an error toast', function () {
+    Route::post('/test-419', fn () => throw new TokenMismatchException)->middleware('web');
+
+    $this->from('/kontakt')
+        ->post('/test-419', ['name' => 'Anna'])
+        ->assertRedirect('/kontakt')
+        ->assertSessionHasInput('name', 'Anna');
 });

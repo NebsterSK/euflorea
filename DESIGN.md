@@ -28,7 +28,7 @@ A **herbarium sheet**: pressed flowers on warm paper. Everything looks like a ph
 
 - Keep the palette small. If you reach for a new colour, use a tint or shade of an existing token instead.
 - Rotation is the signature. Use it on paper objects (cards, prints, tape, social cards, carousel controls), **never on text blocks, buttons or inputs inside a card**.
-- Corners are **square** (paper). The only round things are icon buttons, step badges and the carousel arrow buttons.
+- Corners are **square** (paper). The only round things are icon buttons, step badges, the carousel arrow buttons and the price-slip tags.
 - No gradients, no glassmorphism, no emoji, no drop shadows on text.
 - Copy rules: Slovak, no em/en dashes, no lorem ipsum.
 
@@ -195,7 +195,7 @@ Vertical spacing between sections is generous on desktop (120–150px). Never cr
 - Page background `paper` + a full-page **grain overlay** (`resources/images/svg/texture-paper-grain.svg`: fine grain + low-frequency mottle via `feTurbulence`). Render it once as an absolutely-positioned, `pointer-events: none` layer over the whole page.
 - For performance, rasterise the grain to a small tiling PNG/WebP (~256px) and use it as a CSS `background-image` on `body`. The SVG filter version is acceptable but costs paint time on long pages.
 
-### Paper card (`.paper-card`)
+### Paper card (`PaperCard`, `components/site/paper.tsx`)
 
 - Background `paper-card`, outer padding 8px (mobile) / 12px (desktop), inner frame `1px dashed rule-strong`.
 - Shadow `shadow-card` (desktop) / `shadow-card-sm` (mobile).
@@ -232,7 +232,8 @@ Implement as a small utility set (`rotate-[-0.6deg] lg:rotate-[-0.4deg]`) or a `
 ### Borders and radius
 
 - Hairlines `1px solid rule`; card frames `1px dashed rule-strong` or `1px solid rule-strong`.
-- Radius **0** everywhere, except: icon/arrow buttons `rounded-full` (44px), step badges `rounded-full`.
+- Radius **0** everywhere, except: icon/arrow buttons `rounded-full` (44px), step badges and price-slip tags `rounded-full`.
+- `ticket-edges` (utility in `app.css`): scalloped tear-off top and bottom edge, cut with a CSS mask so the page shows through; it also clips `box-shadow`, so the parent carries a `drop-shadow` instead.
 
 ---
 
@@ -273,9 +274,9 @@ Component names are suggestions. Each lists the mobile base first, then larger b
 - On every page other than the homepage the tagline slot shows the small wordmark (linking home) instead, so inner pages carry the brand; the homepage has the big logo right below.
 - Not sticky (by design). Optionally add a slim sticky version later.
 
-### 7.2 `Logo` and `LogoHero`
+### 7.2 `Logo`
 
-- The logo image is the wordmark only (`resources/images/brand/logo-plum.png`). The tagline **"Svadobný a kvetinový styling"** is real text wherever it appears, never baked into an image. Build one `Logo` component with an optional `tagline` prop so hero and any future use stay identical.
+- The logo image is the wordmark only (`resources/images/brand/logo-plum.png`). The tagline **"Svadobný a kvetinový styling"** is real text wherever it appears, never baked into an image. One `Logo` component with an optional `withTagline` prop, so the hero and any future use stay identical.
 - Tagline style (matches the original logo): sans (Jost) 400, UPPERCASE, letter-spacing ~0.2em, colour plum, centred under the wordmark. Gap above it ≈ 4.5% of the wordmark width. Its width is ≈ 60% of the wordmark: size it relative to the logo (container query, e.g. `clamp(0.75rem, 2.6cqi, 1.25rem)`) and never below 12px.
 - Hero: wordmark + tagline, centred. Width: 100% of the container on mobile (20px side padding); `min(760px, 86%)` on desktop.
 - Footer and mobile menu use the wordmark without the tagline.
@@ -319,6 +320,7 @@ Structure: photo print (see §5) + flower-stem control strip + decorative sprig 
 - **Mobile card:** horizontal layout inside the paper card: 48px icon left, then title (24px) + one-line description (15px).
 - **md:** 2-column grid. **xl:** 4 columns. From md the cards switch to a vertical layout: 56px icon, title 28px, description; inner padding 34px 26px 30px; min-height 300px.
 - Hover (from lg, optional, approved as "quiet"): straighten to 0° and lift 2–3px, no extra shadow. The icon may sway slightly. Cards are not links.
+- **Price slip** under the grid (chosen from four variants): a straight `PaperCard` with `ticket-edges` like an order slip. Eyebrow "Cena" + serif italic 34px "Individuálne, podľa vás"; "Cenu ovplyvňuje:" + factor tags (`rounded-full`, `1px rose-line`, `paper` fill, plum 14px); outline `cta` button "Cenová ponuka" → `/kontakt` + one small line. Mobile stacks (button full width); `lg` is one row of three columns (`minmax(0,300px) 1fr auto`).
 
 ### 7.6 `ProcessSection` ("Ako to rastie")
 
@@ -339,7 +341,7 @@ Structure: photo print (see §5) + flower-stem control strip + decorative sprig 
 - **Instagram:** plum background, cream text, blush label, rotate −1°. **Facebook:** `paper-card`, `1px rule-strong` border, plum text, rose-text label, rotate +0.6°.
 - Padding 24px (mobile) / 30px 34px (desktop).
 - **Hover + focus-visible:** the tilt flips (IG → +0.6°, FB → −0.8°), card lifts (`translateY(-4px) scale(1.012)`), `shadow-lift` appears, icon rotates −8°, arrow slides 8px right. Duration 0.5s, `--ease-soft`.
-- Links come from `config/site.php` (`SITE_INSTAGRAM_URL`, `SITE_FACEBOOK_URL`). A card without a URL is not rendered; the Facebook URL is still an open item, so only the Instagram card shows for now.
+- Links come from `config/site.php` (`SITE_INSTAGRAM_URL`, `SITE_FACEBOOK_URL`). A card without a URL is not rendered.
 
 ### 7.9 `Button` (shadcn `Button`, custom variants)
 
@@ -375,13 +377,14 @@ Structure: photo print (see §5) + flower-stem control strip + decorative sprig 
 - Animate only `transform` and `opacity` (plus `stroke-dashoffset` for line drawing).
 - `@media (prefers-reduced-motion: reduce)`: disable autoplay and ken-burns, make transitions ≤ 0.01s, and keep hover states as colour changes only.
 
-**Scroll motion** (public site only). All of it is CSS scroll-driven (`animation-timeline: view()`, utilities in `resources/css/app.css`), so content is visible without JavaScript, browsers without support show a still page, and reduced motion turns it off:
+**Scroll motion** (public site only). Reduced motion turns all of it off.
 
-- `parallax-drift`: the "Ako to rastie" photo drifts ±15.75% of its height inside a section it overfills (160% tall, `overflow-clip` on the section, never `overflow-hidden`, which would become the timeline's scroller).
-- `reveal`: paper settles in (fade + 28px rise) between 10vh and 34vh above the viewport bottom: section heading blocks, service cards, the process sheet, the CTA, album cards and album photos.
-- `reveal-pop`: process numerals bud open (scale 0.6 → 1, slight overshoot).
-- `draw-in`: botanical line art draws itself (service icons, dill sprigs, the process vine); every shape needs `pathLength={1}`.
-- Keyframes define only the start and use `backwards` fill, so tilts, offsets and hover transitions are untouched once revealed. Never animate elements that are on screen at load (hero).
+- `parallax-drift`: CSS scroll-driven (`animation-timeline: view()`). The "Ako to rastie" photo drifts ±15.75% of its height inside a section it overfills (160% tall, `overflow-clip` on the section, never `overflow-hidden`, which would become the timeline's scroller). Browsers without support show a still photo.
+- Reveals are scroll-triggered but play over time (`resources/js/lib/scroll-reveal.ts` + utilities in `resources/css/app.css`): an element plays once when it crosses a line 20% above the viewport bottom, queued 120ms after the previous one (max 900ms wait) so a row comes in one by one. Scrubbing by scroll position was dropped because one wheel notch finished it. Call sites only add the class; elements are picked up as they mount.
+- `reveal`: paper settles in (fade + 36px rise, 0.95s): section heading blocks, service cards, the price slip, the process sheet, the CTA, album cards and album photos.
+- `reveal-pop`: process numerals bud open (scale 0.6 → 1, slight overshoot, 0.7s).
+- `draw-in`: botanical line art draws itself (1.4s, `--draw-duration` for long lines such as the process vine); every shape needs `pathLength={1}`.
+- Hidden states apply only under `html.reveal-ready` (set inline in `app.blade.php` when IntersectionObserver exists and motion is allowed). Anything on screen when it mounts, or jumped past, is shown without motion; at the page bottom whatever is on screen plays. Keyframes define only the start with `backwards` fill, so tilts, offsets and hover transitions are untouched once revealed. Never animate elements that are on screen at load (hero).
 
 **Smooth wheel scrolling** (public site only, `useSmoothScroll` in `SiteLayout`): eases notched mouse-wheel steps (lerp 0.12) by driving the real window scroll. Trackpads, touch, zoom, scrollable areas, open dialogs and reduced motion keep native scrolling.
 
@@ -412,15 +415,15 @@ Structure: photo print (see §5) + flower-stem control strip + decorative sprig 
 
 Initialise shadcn with the theme variables from §2 (radius 0). Components expected:
 
-| shadcn                                                                                  | Where                                                        |
-| --------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `Button`                                                                                | everywhere (custom `outline` and `icon` variants as in §7.9) |
-| `Sheet`                                                                                 | mobile menu                                                  |
-| `embla-carousel-react`                                                                  | gallery lightbox (swipe between photos)                      |
-| `Dialog`                                                                                | lightbox container                                           |
-| `Form`, `Input`, `Textarea`, `Select`, `Checkbox`, `Label`, `Calendar`/`Popover` (date) | contact form                                                 |
-| `Sonner` (toast)                                                                        | form success and error                                       |
-| `Card`, `Table`, `Dialog`, `AlertDialog`, `DropdownMenu`                                | admin                                                        |
+| shadcn                                                                                                                    | Where                                                        |
+| ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `Button`                                                                                                                  | everywhere (custom `outline` and `icon` variants as in §7.9) |
+| `Sheet`                                                                                                                   | mobile menu                                                  |
+| `embla-carousel-react`                                                                                                    | gallery lightbox (swipe between photos)                      |
+| `Dialog`                                                                                                                  | lightbox container                                           |
+| `Popover` (date picker, with `react-day-picker`'s `DayPicker`), `Spinner`; the fields themselves are styled native inputs | contact form                                                 |
+| `Sonner` (toast)                                                                                                          | form success and error                                       |
+| `Card`, `Table`, `Dialog`, `AlertDialog`, `DropdownMenu`                                                                  | admin                                                        |
 
 Restyle inputs to the paper look: `paper-card` background, `1px rule-strong` border, square corners, plum focus ring, labels in uppercase eyebrow style. The admin can use stock shadcn styling with the same colour variables. It does not need the herbarium decoration.
 
@@ -438,7 +441,7 @@ Build from the homepage parts. Behaviour and content are in `PRODUCT.md`; visual
 - **Empty state**: paper card with the sprig, "Čoskoro tu pribudnú naše svadby." and an Instagram link.
 - **Album page**: back link "← Všetky svadby" (serif link style), eyebrow (Svadba / Editorial), display title, meta line, optional description (body-lg, max 60ch). Photos in CSS columns 1 → `md` 2 → `lg` 3, gap 16–24px, **not rotated**, thin paper mat (6–8px) with `shadow-card-sm`. Then a "Ďalší album" block under a hairline (eyebrow + serif italic title link with →, right-aligned) and the homepage `CtaSection`.
 - **Lightbox**: full screen, paper at 96%, photo contained; carousel-style round arrow buttons, counter "3 / 14", "Zavrieť" top right. Photos sit on a thin paper mat. On mobile the arrows sit below the photo, on desktop at the sides. (The bud indicator as counter was optional and is not built.)
-- **Contact**: contact-person paper cards, the two `SocialCard`s (full width on mobile, side by side from `md`), and the form on a taped sheet (same component as "Ako to rastie", max 720px). On `lg` two columns (5/7): intro, people and socials left, form right. The form sheet is kept straight (no tilt) so the fields stay level; the tape strips carry the paper feel.
+- **Contact**: under the intro, one body-lg line with the orders email (`mailto:`) and an Instagram link, both in the link style; then contact-person paper cards, the two `SocialCard`s (full width on mobile, side by side from `md`), and the form on a taped sheet (same component as "Ako to rastie", max 720px). On `lg` two columns (5/7): intro, people and socials left, form right. The form sheet is kept straight (no tilt) so the fields stay level; the tape strips carry the paper feel.
 - **Form**: inline errors under each field (destructive, 14px) plus a screen-reader summary at the top. Submit is the outline button, full width on mobile, "Odoslať správu" / "Odosielam…". Success replaces the form with a paper card (sprig + "Ďakujeme! Ozveme sa vám do dvoch dní.") and a Sonner toast.
 
 ## 13. Error and legal pages
@@ -453,7 +456,7 @@ Stock shadcn with the palette variables above, no herbarium decoration, light on
 - Shell: the starter kit sidebar layout (`layouts/app/app-sidebar-layout.tsx`), `Sheet` on mobile. Breadcrumbs below the top level.
 - Tables scroll horizontally inside their own container on mobile; numbers `tabular-nums`.
 - Destructive actions always behind an `AlertDialog`. Results of actions as Sonner toasts (flash, see `README.md`).
-- Every list has an empty state (icon, one line, primary action). Loading content uses `Skeleton` matching the final layout.
+- Every list has an empty state (icon, one line, primary action). If a loading state is ever added, use `Skeleton` matching the final layout (none exists today).
 - No drag-only interactions: every drag reorder (albums, photos) also has move up / down buttons. Focal point is set by tapping the thumbnail.
 - `lucide-react` icons are allowed here (and in forms), not on the public site's decoration.
 - Dates `DD.MM.YYYY`, 24-hour time.

@@ -1,8 +1,9 @@
 import { Form } from '@inertiajs/react';
 import { Eye, EyeOff, LockKeyhole, RefreshCw } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import AlertError from '@/components/alert-error';
 import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
 import {
     Card,
     CardContent,
@@ -44,12 +45,6 @@ export default function TwoFactorRecoveryCodes({
         }
     }, [codesAreVisible, recoveryCodesList.length, fetchRecoveryCodes]);
 
-    useEffect(() => {
-        if (!recoveryCodesList.length) {
-            void fetchRecoveryCodes();
-        }
-    }, [recoveryCodesList.length, fetchRecoveryCodes]);
-
     const RecoveryCodeIconComponent = codesAreVisible ? EyeOff : Eye;
 
     return (
@@ -87,14 +82,21 @@ export default function TwoFactorRecoveryCodes({
                             onSuccess={fetchRecoveryCodes}
                         >
                             {({ processing }) => (
-                                <Button
-                                    variant="secondary"
-                                    type="submit"
-                                    disabled={processing}
-                                    aria-describedby="regenerate-warning"
-                                >
-                                    <RefreshCw /> Vygenerovať nové kódy
-                                </Button>
+                                <fieldset disabled={processing}>
+                                    <Button
+                                        variant="secondary"
+                                        type="submit"
+                                        disabled={processing}
+                                        aria-describedby="regenerate-warning"
+                                    >
+                                        {processing ? (
+                                            <Spinner />
+                                        ) : (
+                                            <RefreshCw />
+                                        )}{' '}
+                                        Vygenerovať nové kódy
+                                    </Button>
+                                </fieldset>
                             )}
                         </Form>
                     )}
@@ -116,9 +118,9 @@ export default function TwoFactorRecoveryCodes({
                                     aria-label="Záložné kódy"
                                 >
                                     {recoveryCodesList.length ? (
-                                        recoveryCodesList.map((code, index) => (
+                                        recoveryCodesList.map((code) => (
                                             <div
-                                                key={index}
+                                                key={code}
                                                 role="listitem"
                                                 className="select-text"
                                             >

@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
     InputOTP,
     InputOTPGroup,
@@ -56,7 +57,6 @@ export default function TwoFactorChallenge() {
             <div className="space-y-6">
                 <Form
                     {...store.form()}
-
                     resetOnError
                     resetOnSuccess={!showRecoveryInput}
                 >
@@ -64,8 +64,16 @@ export default function TwoFactorChallenge() {
                         <fieldset disabled={processing} className="space-y-4">
                             {showRecoveryInput ? (
                                 <>
+                                    <Label
+                                        htmlFor="recovery_code"
+                                        className="sr-only"
+                                    >
+                                        Záložný kód
+                                    </Label>
                                     <Input
+                                        id="recovery_code"
                                         name="recovery_code"
+                                        autoComplete="off"
                                         type="text"
                                         placeholder="Zadajte záložný kód"
                                         autoFocus={showRecoveryInput}
@@ -116,7 +124,7 @@ export default function TwoFactorChallenge() {
                                 <span>alebo sa môžete </span>
                                 <button
                                     type="button"
-                                    className="cursor-pointer text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
+                                    className="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current!"
                                     onClick={() =>
                                         toggleRecoveryMode(clearErrors)
                                     }

@@ -26,7 +26,6 @@ location: string | null,
 description: string | null,
 isPublished: boolean,
 isHomepageCarousel: boolean,
-coverPhotoId: number | null,
 };
 export type AlbumRowData = {
 id: number,
@@ -44,6 +43,16 @@ coverThumb: string | null,
 export type CoverData = {
 photoId: number,
 };
+export type DashboardData = {
+stats: App.Data.Admin.DashboardStatsData,
+carouselAlbumId: number | null,
+};
+export type DashboardStatsData = {
+albums: number,
+published: number,
+photos: number,
+openInquiries: number,
+};
 export type IndexAlbumsData = {
 filter: App.Data.Admin.AlbumFilterData,
 sort: string | null,
@@ -51,6 +60,11 @@ page: number,
 };
 export type IndexInquiriesData = {
 filter: App.Data.Admin.InquiryFilterData,
+sort: string | null,
+page: number,
+};
+export type IndexUsersData = {
+filter: App.Data.Admin.UserFilterData,
 sort: string | null,
 page: number,
 };
@@ -72,8 +86,19 @@ export type InquiryFilterData = {
 search: string | null,
 status: string | null,
 };
+export type ListMetaData = {
+currentPage: number,
+lastPage: number,
+total: number,
+from: number | null,
+to: number | null,
+};
 export type MoveData = {
 direction: string,
+};
+export type OptionData = {
+value: string,
+label: string,
 };
 export type OrderData = {
 ids: number[],
@@ -100,12 +125,27 @@ photo: undefined,
 export type ToggleData = {
 value: boolean,
 };
+export type UserFilterData = {
+search: string | null,
+};
+export type UserRowData = {
+id: number,
+name: string,
+email: string,
+isCurrent: boolean,
+createdAt: string,
+};
 }
 namespace Settings {
 export type PasswordData = {
 password: string,
 };
 export type ProfileData = {
+name: string,
+email: string,
+};
+export type UserData = {
+id: number,
 name: string,
 email: string,
 };
@@ -161,6 +201,12 @@ message: string,
 isSpam: boolean,
 ip: string | null,
 userAgent: string | null,
+};
+export type OperatorData = {
+name: string | null,
+address: string | null,
+company_id: string | null,
+email: string | null,
 };
 }
 }

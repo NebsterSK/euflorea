@@ -13,6 +13,9 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
 
         Http::preventStrayRequests();
+
+        // Pages render without depending on `npm run dev` or a fresh `npm run build`.
+        $this->withoutVite();
     }
 
     /**

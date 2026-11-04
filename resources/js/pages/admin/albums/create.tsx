@@ -1,7 +1,6 @@
 import { Head } from '@inertiajs/react';
 import AlbumController from '@/actions/App/Http/Controllers/Admin/AlbumController';
 import { AlbumForm } from '@/components/admin/album-form';
-import type { ListOption } from '@/components/admin/list-controls';
 import Heading from '@/components/heading';
 import { dashboard } from '@/routes';
 import { create, index } from '@/routes/admin/albums';
@@ -9,7 +8,7 @@ import { create, index } from '@/routes/admin/albums';
 export default function AlbumsCreate({
     typeOptions,
 }: {
-    typeOptions: ListOption[];
+    typeOptions: App.Data.Admin.OptionData[];
 }) {
     return (
         <>

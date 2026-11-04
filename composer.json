@@ -2,12 +2,13 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "nebstersk/euflorea",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "Website and admin for Euflorea, a Slovak wedding and floral styling studio.",
     "keywords": [
-        "laravel",
-        "framework"
+        "euflorea",
+        "wedding",
+        "florist"
     ],
-    "license": "MIT",
+    "license": "proprietary",
     "require": {
         "php": "^8.5",
         "ext-pdo": "*",
@@ -29,7 +30,7 @@
         "barryvdh/laravel-ide-helper": "^3.7",
         "ekino/phpstan-banned-code": "^3.2",
         "fakerphp/faker": "^1.23",
-        "larastan/larastan": "*",
+        "larastan/larastan": "^3.13",
         "laravel/boost": "^2.5",
         "laravel/pint": "^1.25",
         "laravel/tinker": "^3.0",

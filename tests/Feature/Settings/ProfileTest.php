@@ -6,7 +6,6 @@ use Inertia\Testing\AssertableInertia as Assert;
 test('guests cannot access the profile settings', function () {
     $this->get(route('profile.edit'))->assertRedirect(route('login'));
     $this->patch(route('profile.update'))->assertRedirect(route('login'));
-    $this->delete(route('profile.destroy'))->assertRedirect(route('login'));
 });
 
 test('the settings root redirects to the profile settings', function () {
@@ -25,7 +24,7 @@ test('users can view their profile settings', function () {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('settings/profile')
-            ->where('mustVerifyEmail', false)
+            ->missing('mustVerifyEmail')
         );
 });
 
@@ -75,24 +74,12 @@ test('profile update is validated', function () {
     expect($user->refresh()->email)->not->toBe($otherUser->email);
 });
 
-test('users can delete their account', function () {
+test('accounts cannot be deleted from the settings', function () {
     $user = User::factory()->create();
 
     $this->actingAs($user)
-        ->delete(route('profile.destroy'), ['password' => 'password'])
-        ->assertSessionHasNoErrors()
-        ->assertRedirect('/');
-
-    $this->assertGuest();
-    $this->assertModelMissing($user);
-});
-
-test('account deletion requires the current password', function () {
-    $user = User::factory()->create();
-
-    $this->actingAs($user)
-        ->delete(route('profile.destroy'), ['password' => 'wrong-password'])
-        ->assertSessionHasErrors('password');
+        ->delete('/settings/profile', ['password' => 'password'])
+        ->assertMethodNotAllowed();
 
     $this->assertModelExists($user);
 });

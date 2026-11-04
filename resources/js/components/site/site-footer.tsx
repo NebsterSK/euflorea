@@ -52,14 +52,14 @@ export function SiteFooter() {
                         by
                         <a
                             href="https://legacy-upgrade.com/"
-                            className="py-1.5 text-plum underline underline-offset-3 hover:text-plum-hover"
+                            className="inline-flex min-h-11 items-center text-plum underline underline-offset-3 hover:text-plum-hover"
                         >
                             Legacy Upgrade
                         </a>
                     </p>
                     <Link
                         href={privacy()}
-                        className="py-1.5 text-plum underline underline-offset-3 hover:text-plum-hover"
+                        className="inline-flex min-h-11 items-center text-plum underline underline-offset-3 hover:text-plum-hover"
                     >
                         Ochrana osobných údajov
                     </Link>

@@ -1,10 +1,12 @@
 # Product
 
-What Euflorea's website is, who it's for and what it must do. Code conventions live in `CLAUDE.md` and `.ai/rules/`; the UI design system in `DESIGN.md`.
+What Euflorea's website is, who it's for and what it must do.
+
+**Status (November 2026):** feature-complete; what remains is client content and a few decisions (see §13). Code conventions live in `CLAUDE.md` and `.ai/rules/`; the UI design system in `DESIGN.md`.
 
 ## 1. Summary
 
-**Euflorea** is a small Slovak floral studio specialising in **wedding decoration and floral styling** ("svadobný a kvetinový styling"). They design and deliver the flowers and décor for a couple's whole wedding day: the bride's bouquet, the ceremony, the reception tables and the overall styling of the venue. Besides weddings they produce **styled editorial shoots** as promotional material: _Structured Grace_ (indoor, pink gerberas, carnations and calla lilies on crumpled paper backdrops) and _Wild West_ (outdoor meadow, horses, cowboy hats, orange callas and wildflowers).
+**Euflorea** is a small Slovak floral studio specialising in **wedding decoration and floral styling** ("svadobný a kvetinový styling"). They design and deliver the flowers and décor for a couple's whole wedding day: the bride's bouquet, the ceremony, the reception tables and the overall styling of the venue. They also decorate venues for other occasions: celebrations, studios and events. Besides weddings they produce **styled editorial shoots** as promotional material: _Structured Grace_ (indoor, pink gerberas, carnations and calla lilies on crumpled paper backdrops) and _Wild West_ (outdoor meadow, horses, cowboy hats, orange callas and wildflowers).
 
 This website shows their work as photo albums, turns visitors into wedding inquiries and sends them to Instagram and Facebook. A small admin lets the studio manage albums and photos themselves.
 
@@ -20,7 +22,7 @@ The studio has no website, only Facebook and Instagram ([@euflorea_](https://www
 | Studio (admin) | Euflorea staff, non-technical, occasional use                                                                                     | Add albums and photos after each wedding, set covers and focal points, swap homepage carousel photos, read inquiries | Everything in `/admin` |
 
 - **No roles:** any authenticated user can do everything in the admin. `spatie/laravel-permission` stays installed but **unused for now**.
-- Users are inserted into the DB manually. Fortify **registration is still enabled** (see Open questions).
+- Users are inserted into the DB manually; Fortify registration is **off** (`/register` is a 404).
 
 ## 4. Goals and non-goals
 
@@ -33,7 +35,7 @@ The studio has no website, only Facebook and Instagram ([@euflorea_](https://www
 
 **Non-goals**
 
-- Online shop, pricing, booking calendar or payments.
+- Online shop, a price list, booking calendar or payments. Prices are individual; the services section says so and links to the inquiry form.
 - Blog or news.
 - Multiple languages (Slovak only).
 - Roles and permissions in the admin.
@@ -44,23 +46,24 @@ The studio has no website, only Facebook and Instagram ([@euflorea_](https://www
 
 ## 5. Features
 
-| Module   | Feature                                                                               | Priority | Status                                                                           |
-| -------- | ------------------------------------------------------------------------------------- | -------- | -------------------------------------------------------------------------------- |
-| Public   | Homepage: logo hero, photo carousel, intro, services, process, CTA + socials          | Must     | done                                                                             |
-| Public   | Gallery: album list with Svadby / Editoriály filter                                   | Must     | done                                                                             |
-| Public   | Album page: photo grid + lightbox, next album, CTA                                    | Must     | done                                                                             |
-| Public   | Contact: contact people, big social cards, inquiry form                               | Must     | done (people and Facebook wait for client data)                                  |
-| Public   | Inquiry mails to the studio and optional copy to the couple                           | Must     | done; sent through Resend once `RESEND_KEY` and `SITE_CONTACT_RECIPIENT` are set |
-| Public   | Privacy policy page (GDPR, needed for the form)                                       | Must     | done (draft text, client to review)                                              |
-| Public   | SEO: titles, meta descriptions, OG image, sitemap, robots, JSON-LD                    | Should   | done                                                                             |
-| Public   | Branded error pages (403, 404, 500, 503)                                              | Should   | done                                                                             |
-| Admin    | Overview with counts and shortcuts                                                    | Should   | done                                                                             |
-| Admin    | Albums CRUD with publish toggle and reordering                                        | Must     | done                                                                             |
-| Admin    | Photos: multi-upload with progress, reorder, alt text, focal point, set cover, delete | Must     | done                                                                             |
-| Admin    | Homepage carousel managed as a flagged album                                          | Should   | done                                                                             |
-| Admin    | Inquiries: list with "handled" switch                                                 | Could    | done                                                                             |
-| Auth     | Login, password reset, email verification, 2FA (Fortify, starter kit), in Slovak      | Must     | done                                                                             |
-| Settings | Profile, password and 2FA, in Slovak                                                  | Must     | done                                                                             |
+| Module   | Feature                                                                               | Priority | Status                                                |
+| -------- | ------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------- |
+| Public   | Homepage: logo hero, photo carousel, intro, services, process, CTA + socials          | Must     | done                                                  |
+| Public   | Gallery: album list with Svadby / Editoriály filter                                   | Must     | done                                                  |
+| Public   | Album page: photo grid + lightbox, next album, CTA                                    | Must     | done                                                  |
+| Public   | Contact: orders email, contact people, big social cards, inquiry form                 | Must     | done (contact people wait for client data)            |
+| Public   | Inquiry mails to the studio and optional copy to the couple                           | Must     | done; sent through Resend to `SITE_CONTACT_RECIPIENT` |
+| Public   | Privacy policy page (GDPR, needed for the form)                                       | Must     | done (draft text, client to review)                   |
+| Public   | SEO: titles, meta descriptions, OG image, sitemap, robots, JSON-LD                    | Should   | done                                                  |
+| Public   | Branded error pages (403, 404, 500, 503)                                              | Should   | done                                                  |
+| Admin    | Overview with counts and shortcuts                                                    | Should   | done                                                  |
+| Admin    | Albums CRUD with publish toggle and reordering                                        | Must     | done                                                  |
+| Admin    | Photos: multi-upload with progress, reorder, alt text, focal point, set cover, delete | Must     | done                                                  |
+| Admin    | Homepage carousel managed as a flagged album                                          | Should   | done                                                  |
+| Admin    | Inquiries: list with "handled" switch                                                 | Could    | done                                                  |
+| Admin    | Users: read-only list (name, email, created), search and sort                         | Could    | done                                                  |
+| Auth     | Login, password reset, 2FA (Fortify, starter kit), in Slovak; no email verification   | Must     | done                                                  |
+| Settings | Profile, password and 2FA, in Slovak                                                  | Must     | done                                                  |
 
 ## 6. Pages and routes
 
@@ -89,12 +92,14 @@ Fully designed; see `DESIGN.md` §7. Sections in order:
 4. **O nás**: "Kvety, ktoré _rozprávajú_ váš príbeh." + intro + "Pozrite si naše svadby →".
 5. **Čo pre vás urobíme** (services):
 
-| Title                | What it covers                                                        |
-| -------------------- | --------------------------------------------------------------------- |
-| Svadobné kytice      | Bride's bouquet, boutonnières for witnesses, flowers for the hair     |
-| Výzdoba obradu       | Floral arches, aisles and altars, in church or outdoors               |
-| Stolovanie a hostina | Table arrangements, candles, name cards, the newlyweds' head table    |
+| Title                | What it covers                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Svadobné kytice      | Bride's bouquet, boutonnières for witnesses, flowers for the hair                                                   |
+| Výzdoba obradu       | Floral arches, aisles and altars, in church or outdoors                                                             |
+| Stolovanie a hostina | Table arrangements, candles, name cards, the newlyweds' head table                                                  |
 | Výzdoba priestorov   | Venue decoration for weddings, celebrations, studios and other events: colours, textiles and flowers in one concept |
+
+Under the cards, a **price slip**: eyebrow "Cena", "_Individuálne, podľa vás_", "Cenu ovplyvňuje:" with tags (požadovaná výzdoba · použité kvety · dekorácie · množstvo kvetov · veľkosť priestorov), and a "Cenová ponuka" button → `/kontakt` with "Pripravíme ju podľa vašich požiadaviek."
 
 6. **Ako to rastie** (process) over a full-bleed photo (`wild_west_editorial/9`): i Zoznámenie (meeting, the couple shares who they are, the venue and their ideas) · ii Návrh (moodboard, flower selection, clear budget) · iii Príprava (ordering seasonal flowers, finalising details) · iv Svadobný deň (installation on the day, clean-up after).
 7. **CTA**: "Plánujete svadbu? _Porozprávajme sa._" + "Kontaktujte nás" + Instagram and Facebook cards.
@@ -117,7 +122,7 @@ Fully designed; see `DESIGN.md` §7. Sections in order:
 
 ### Contact (`/kontakt`)
 
-1. Intro: eyebrow "Kontakt" → "Plánujete _svadbu_?" → "Napíšte nám termín a miesto a ozveme sa do dvoch dní."
+1. Intro: eyebrow "Kontakt" → "Plánujete _svadbu_?" → "Napíšte nám termín a miesto a ozveme sa do dvoch dní." → "Objednávky a rezervácie aj na {email}, alebo nám napíšte na Instagrame." (`site.contact.email` / `SITE_CONTACT_EMAIL`, default eufloreask@gmail.com; the line is hidden while empty).
 2. Contact people: name, role, phone (`tel:`), email (`mailto:`), from `config/site.php` → `contact.people`. Hidden while the list is empty; data pending from the client.
 3. Instagram and Facebook cards, **big and prominent** (client requirement).
 4. Inquiry form on a taped paper sheet.
@@ -138,7 +143,7 @@ Fully designed; see `DESIGN.md` §7. Sections in order:
 
 ## 7. Key user flows
 
-**Couple sends an inquiry:** opens Kontakt (from header, CTA or menu) → fills the form → submits. On success the form is replaced with a thank-you card and a toast; the inquiry is stored and a mail is queued to the studio (plus an optional confirmation to the couple). On validation errors: inline messages under fields and a summary for screen readers; input is kept. When rate limited (6th message within an hour from one IP): an error in the form summary, nothing stored. A filled honeypot is silently accepted and dropped.
+**Couple sends an inquiry:** opens Kontakt (from header, CTA or menu) → fills the form → submits. On success the form is replaced with a thank-you card and a toast; the inquiry is stored and a mail is queued to the studio (plus an optional confirmation to the couple). On validation errors: inline messages under fields and a summary for screen readers; input is kept. When rate limited (16th attempt within an hour from one IP): an error in the form summary, nothing stored. A filled honeypot is silently accepted and dropped.
 
 **Studio publishes a wedding:** logs in → Admin → new album (title, slug auto from title, type, date, location, description) → uploads photos (drag and drop or picker, progress per file) → orders them, writes alt text, taps each thumbnail to set its focal point, picks the cover → toggles Published. The album appears in the Gallery. Photos are uploaded as they are (up to 25 MB). Responsive WebP variants are generated on the queue; until they exist the photo is left out of the public pages and shows "Spracúva sa…" in the admin. The original is never served.
 
@@ -176,7 +181,7 @@ Relations: Album hasMany Photo (ordered by `sort_order`), Album belongsTo cover 
 - Deleting an album deletes its photos and their files.
 - Slug: generated from the title (Slovak diacritics stripped), editable, unique.
 - The same photo must not appear twice inside one album or in a "latest work" strip (the carousel may reuse album photos).
-- Contact form: rate limited to 5 submissions per hour per IP; `ip` and `user_agent` stored with each inquiry.
+- Contact form: rate limited to 15 attempts per hour per IP (validation failures count); `ip` and `user_agent` stored with each inquiry.
 - Copy: Slovak only, formal "vy" toward the couple, "we" voice. **No em/en dashes** in copy, no lorem ipsum. "sezónne kvety", "na mieru" and "ozveme sa do dvoch dní" are not yet confirmed by the client.
 - Dates shown as `DD.MM.YYYY`, 24-hour time.
 
@@ -191,8 +196,8 @@ Relations: Album hasMany Photo (ordered by `sort_order`), Album belongsTo cover 
 
 ## 11. Integrations
 
-- **Instagram** `https://www.instagram.com/euflorea_/` and **Facebook** (URL pending): outbound links only, no API or embeds. Configured in `config/site.php` (`SITE_INSTAGRAM_URL`, `SITE_FACEBOOK_URL`); a profile without a URL is hidden everywhere rather than linking to `#`.
-- **Mail:** sent through Resend (free tier, the developer's account and verified domain); the sender address is not on euflorea.sk, so the studio answers through reply-to. Inquiries are always stored in the DB first, so nothing is lost if sending fails.
+- **Instagram** `https://www.instagram.com/euflorea_/` and **Facebook** `https://www.facebook.com/profile.php?id=100085915797422`: outbound links only, no API or embeds. Configured in `config/site.php` (`SITE_INSTAGRAM_URL`, `SITE_FACEBOOK_URL`); a profile without a URL is hidden everywhere rather than linking to `#`.
+- **Mail:** sent through Resend (free tier, the developer's account and verified domain) to the studio's `eufloreask@gmail.com`; the sender address is not on euflorea.sk, so the studio answers through reply-to. Inquiries are always stored in the DB first, so nothing is lost if sending fails.
 - **Storage:** spatie/laravel-medialibrary; WebP variants on the `public` disk, originals on a private disk; S3-compatible later if needed.
 - **Analytics:** none decided; if added, cookie-less (e.g. Plausible) to avoid a consent banner.
 
@@ -211,8 +216,6 @@ Relations: Album hasMany Photo (ordered by `sort_order`), Album belongsTo cover 
 
 ## 13. Open questions
 
-- Fortify registration: turn it off (users are added manually)?
-- Facebook page URL (`SITE_FACEBOOK_URL`; Facebook links stay hidden until set).
 - Contact people for the contact page (`config/site.php` → `contact.people`).
 - Photographer credits and permission to publish; couples' consent to be named.
 - Album dates and locations for the three weddings.

@@ -24,7 +24,6 @@ class AlbumInputData extends Data
         public ?string $description,
         public bool $isPublished,
         public bool $isHomepageCarousel,
-        public ?int $coverPhotoId,
     ) {}
 
     /**
@@ -42,7 +41,6 @@ class AlbumInputData extends Data
             'location' => $this->location,
             'description' => $this->description,
             'is_published' => $this->isPublished,
-            'cover_photo_id' => $this->coverPhotoId,
         ];
     }
 }
