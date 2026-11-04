@@ -266,6 +266,11 @@
 }
 
 @utility draw-in {
+    /* Stroke dashes repaint on the main thread: keep each drawing on its own
+       contained layer so phones only repaint the icon. */
+    contain: paint;
+    will-change: transform;
+
     @media screen {
         :root.reveal-ready &:not([data-revealed]) :is(path, circle) {
             stroke-dasharray: 1;
