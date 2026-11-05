@@ -1,7 +1,11 @@
 import { Link } from '@inertiajs/react';
 import { Tape } from '@/components/site/paper';
 import { cn } from '@/lib/utils';
-import { isMorphingAlbum, startAlbumMorph } from '@/lib/view-transitions';
+import {
+    claimTransitionName,
+    isMorphingAlbum,
+    startAlbumMorph,
+} from '@/lib/view-transitions';
 import { show } from '@/routes/gallery';
 
 const tilts = [
@@ -33,11 +37,8 @@ export function AlbumCard({
                 const card = event.currentTarget as HTMLElement;
 
                 startAlbumMorph(album.slug);
-                card.style.viewTransitionName = 'album-print';
-                card.querySelector('h2')?.style.setProperty(
-                    'view-transition-name',
-                    'album-title',
-                );
+                claimTransitionName(card, 'album-print');
+                claimTransitionName(card.querySelector('h2'), 'album-title');
             }}
             data-revealed={isLanding ? 'instant' : undefined}
             style={

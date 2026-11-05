@@ -21,6 +21,25 @@ export function isMorphingAlbum(slug: string): boolean {
     return morphingAlbum === slug;
 }
 
+/**
+ * Give `element` an inline `view-transition-name`, taking it away from any
+ * other element that still holds it inline (e.g. the card a previous morph
+ * landed on). Two elements with one name would cancel the transition.
+ */
+export function claimTransitionName(
+    element: HTMLElement | null,
+    name: string,
+): void {
+    document
+        .querySelectorAll<HTMLElement>(`[style*="${name}"]`)
+        .forEach((holder) => {
+            if (holder !== element) {
+                holder.style.removeProperty('view-transition-name');
+            }
+        });
+    element?.style.setProperty('view-transition-name', name);
+}
+
 const sitePath = /^\/($|galeria(\/|$)|kontakt$|ochrana-osobnych-udajov$)/;
 
 function isSitePath(path: string): boolean {
