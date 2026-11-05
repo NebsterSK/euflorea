@@ -74,12 +74,16 @@ export function SiteHeader() {
     const isHome = nav[0].isActive;
 
     const brand = isHome ? (
-        <p className="font-serif text-base leading-tight text-taupe-text italic lg:text-[17px]">
+        <p
+            data-header-brand
+            className="font-serif text-base leading-tight text-taupe-text italic lg:text-[17px]"
+        >
             {tagline}
         </p>
     ) : (
         <Link
             href={index()}
+            data-header-brand
             className="block py-2"
             aria-label="Euflorea, domov"
         >
