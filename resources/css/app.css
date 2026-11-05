@@ -424,6 +424,20 @@
     object-fit: cover;
 }
 
+/*
+  Gallery filter: while `data-reflowing` is set, every album card is its own
+  transition group, so cards that stay slide to their new spot and the
+  others fade out or in.
+*/
+:root[data-reflowing] [data-album-slot] {
+    view-transition-name: var(--album-slot);
+}
+
+:root[data-reflowing]::view-transition-group(*) {
+    animation-duration: 480ms;
+    animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
 ::view-transition-group(nav-marker) {
     animation-duration: 450ms;
     animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);

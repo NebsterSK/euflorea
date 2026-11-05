@@ -1,10 +1,13 @@
 import { usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import type { CSSProperties } from 'react';
+import { flushSync } from 'react-dom';
 import { AlbumCard } from '@/components/gallery/album-card';
 import { CtaSection } from '@/components/site/cta-section';
 import { DillSprig } from '@/components/site/icons';
 import { Eyebrow, PaperCard } from '@/components/site/paper';
 import { cn } from '@/lib/utils';
+import { withViewTransition } from '@/lib/view-transitions';
 
 const filters = [
     { value: null, label: 'Všetko' },
@@ -22,6 +25,18 @@ export default function GalleryIndex({
     const visible = type
         ? albums.filter((album) => album.type === type)
         : albums;
+    /**
+     * Switch the filter with the cards sliding to their new places and the
+     * hidden ones fading out (view transition; `data-reflowing` names each
+     * card only for this change).
+     */
+    const chooseType = (value: App.Enums.AlbumType | null) => {
+        document.documentElement.setAttribute('data-reflowing', '');
+        withViewTransition(
+            () => flushSync(() => setType(value)),
+            () => document.documentElement.removeAttribute('data-reflowing'),
+        );
+    };
     const hasBothTypes =
         albums.some((album) => album.type === 'wedding') &&
         albums.some((album) => album.type === 'editorial');
@@ -51,7 +66,7 @@ export default function GalleryIndex({
                                 key={filter.label}
                                 type="button"
                                 aria-pressed={type === filter.value}
-                                onClick={() => setType(filter.value)}
+                                onClick={() => chooseType(filter.value)}
                                 className={cn(
                                     '-mb-px inline-flex min-h-11 items-center border-b border-transparent px-0.5 py-3 text-nav text-plum uppercase transition-colors hover:border-plum',
                                     type === filter.value && 'border-plum',
@@ -94,7 +109,15 @@ export default function GalleryIndex({
                 ) : (
                     <ul className="grid gap-10 md:grid-cols-2 md:gap-x-8 md:gap-y-12 xl:grid-cols-3 xl:gap-x-10">
                         {visible.map((album, position) => (
-                            <li key={album.slug}>
+                            <li
+                                key={album.slug}
+                                data-album-slot
+                                style={
+                                    {
+                                        '--album-slot': `album-${album.slug}`,
+                                    } as CSSProperties
+                                }
+                            >
                                 <AlbumCard album={album} position={position} />
                             </li>
                         ))}
