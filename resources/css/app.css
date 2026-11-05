@@ -295,6 +295,56 @@
 }
 
 /*
+  Page transitions between public pages (`lib/view-transitions.ts` turns on
+  Inertia's `viewTransition` for them). The old page lifts away, the new one
+  settles in like the paper reveals; the header stays put when it is on
+  screen (`data-pin-header`) and the nav underline slides to the new item.
+  Reduced motion: no transition at all.
+*/
+@keyframes page-lift {
+    to {
+        opacity: 0;
+        translate: 0 -0.75rem;
+    }
+}
+
+@keyframes page-settle {
+    from {
+        opacity: 0;
+        translate: 0 1.5rem;
+    }
+}
+
+::view-transition-old(root) {
+    animation: page-lift 200ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(root) {
+    animation: page-settle 420ms cubic-bezier(0.22, 0.7, 0.3, 1) 120ms both;
+}
+
+:root[data-pin-header] [data-site-header] {
+    view-transition-name: site-header;
+}
+
+::view-transition-group(site-header) {
+    animation: none;
+}
+
+::view-transition-group(nav-marker) {
+    animation-duration: 450ms;
+    animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+}
+
+/*
   Scalloped tear-off top and bottom edge (the price slip under the services).
   A mask, so the holes show whatever is behind; it also clips box-shadow, so
   give the parent a `drop-shadow` instead.

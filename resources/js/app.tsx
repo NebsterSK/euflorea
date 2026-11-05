@@ -6,10 +6,14 @@ import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import SiteLayout from '@/layouts/site-layout';
 import { plumHex } from '@/lib/brand';
+import { siteVisitOptions } from '@/lib/view-transitions';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Euflorea';
 
 void createInertiaApp({
+    defaults: {
+        visitOptions: siteVisitOptions,
+    },
     // Public pages get complete titles from the server (laravel/head).
     title: (title) =>
         !title

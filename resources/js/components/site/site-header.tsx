@@ -88,7 +88,7 @@ export function SiteHeader() {
     );
 
     return (
-        <header className="relative">
+        <header data-site-header className="relative">
             <div className="mx-auto flex max-w-page items-center justify-between border-b border-rule py-2.5 pr-4 pl-5 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-10 lg:py-5.5">
                 <nav aria-label="Hlavná navigácia" className="hidden lg:block">
                     <ul className="flex gap-9">
@@ -99,12 +99,15 @@ export function SiteHeader() {
                                     aria-current={
                                         item.isActive ? 'page' : undefined
                                     }
-                                    className={cn(
-                                        'block border-b border-transparent px-0.5 py-3 text-nav text-plum uppercase transition-colors hover:border-plum',
-                                        item.isActive && 'border-plum',
-                                    )}
+                                    className="relative block border-b border-transparent px-0.5 py-3 text-nav text-plum uppercase transition-colors hover:border-plum"
                                 >
                                     {item.title}
+                                    {item.isActive && (
+                                        <span
+                                            aria-hidden="true"
+                                            className="absolute inset-x-0 -bottom-px h-px bg-plum [view-transition-name:nav-marker]"
+                                        />
+                                    )}
                                 </Link>
                             </li>
                         ))}

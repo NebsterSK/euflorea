@@ -1,0 +1,55 @@
+import type { VisitOptions } from '@inertiajs/core';
+
+/**
+ * Page transitions for the public site (View Transitions API through
+ * Inertia's `viewTransition` visit option; styles in `app.css`). Browsers
+ * without the API and visitors who prefer reduced motion just swap pages.
+ */
+
+const sitePath = /^\/($|galeria(\/|$)|kontakt$|ochrana-osobnych-udajov$)/;
+
+function isSitePath(path: string): boolean {
+    return sitePath.test(path);
+}
+
+/**
+ * The header keeps still during a page change, but only when it is on
+ * screen: a header scrolled out of view would otherwise slide in from above.
+ */
+function pinHeaderIfVisible(): void {
+    const header = document.querySelector<HTMLElement>('[data-site-header]');
+    const isVisible =
+        header !== null && header.getBoundingClientRect().bottom > 0;
+
+    document.documentElement.toggleAttribute('data-pin-header', isVisible);
+}
+
+/**
+ * `defaults.visitOptions` for `createInertiaApp`: plain GET visits between
+ * public pages animate; partial reloads, form posts, the admin and visits
+ * that already chose their own transition are left alone.
+ */
+export function siteVisitOptions(
+    href: string,
+    options: VisitOptions,
+): Partial<VisitOptions> {
+    const target = new URL(href, window.location.origin);
+    const isPlainVisit =
+        (options.method ?? 'get') === 'get' &&
+        !options.only?.length &&
+        !options.preserveState;
+
+    if (
+        options.viewTransition ||
+        !isPlainVisit ||
+        !isSitePath(window.location.pathname) ||
+        !isSitePath(target.pathname) ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+        return {};
+    }
+
+    pinHeaderIfVisible();
+
+    return { viewTransition: true };
+}
