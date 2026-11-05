@@ -11,6 +11,7 @@ import {
     SheetTrigger,
 } from '@/components/ui/sheet';
 import { useCurrentUrl } from '@/hooks/use-current-url';
+import { useIsScrolled } from '@/hooks/use-is-scrolled';
 import { cn } from '@/lib/utils';
 import { contact, index } from '@/routes';
 import { index as galleryIndex } from '@/routes/gallery';
@@ -69,10 +70,13 @@ function SocialIconLinks({ className }: { className?: string }) {
  * Public site header. The homepage shows the tagline (the big logo follows
  * right below); every other page shows the small wordmark in its place.
  * Both sit in the same fixed-height slot so the header height never changes.
+ * It sticks to the top on every screen size; once the page is scrolled it
+ * gets a soft shadow so it reads as a sheet lying over the content.
  */
 export function SiteHeader() {
     const nav = useSiteNav();
     const isHome = nav[0].isActive;
+    const isScrolled = useIsScrolled();
 
     const brand = isHome ? (
         <p
@@ -93,7 +97,13 @@ export function SiteHeader() {
     );
 
     return (
-        <header data-site-header className="relative">
+        <header
+            data-site-header
+            className={cn(
+                'sticky top-0 z-40 paper-grain transition-shadow duration-300',
+                isScrolled && 'shadow-float-sm',
+            )}
+        >
             <div className="mx-auto flex max-w-page items-center justify-between border-b border-rule py-2.5 pr-4 pl-5 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-10 lg:py-5.5">
                 <nav aria-label="Hlavná navigácia" className="hidden lg:block">
                     <ul className="flex gap-9">

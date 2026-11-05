@@ -503,6 +503,8 @@
 
     html {
         background-color: var(--color-paper);
+        /* Anchors and focused elements land below the sticky site header. */
+        scroll-padding-top: 6.5rem;
     }
 
     body {
