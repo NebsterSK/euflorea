@@ -50,6 +50,13 @@ export function siteVisitOptions(
     }
 
     pinHeaderIfVisible();
+    document.documentElement.setAttribute('data-page-visit', '');
 
-    return { viewTransition: true };
+    return {
+        viewTransition: (transition) => {
+            transition.finished.finally(() =>
+                document.documentElement.removeAttribute('data-page-visit'),
+            );
+        },
+    };
 }
