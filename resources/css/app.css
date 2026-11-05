@@ -404,8 +404,13 @@
   Lightbox: the tapped photo lifts off its mat into the full-screen view and
   flies back to the print you end on when it closes.
 */
-[data-lightbox-current] {
-    view-transition-name: lightbox-photo;
+:root[data-lightbox-transition] * {
+    view-transition-name: none !important;
+}
+
+:root[data-lightbox-transition] [data-lightbox-current],
+:root[data-lightbox-transition] [data-lightbox-origin] {
+    view-transition-name: lightbox-photo !important;
 }
 
 ::view-transition-group(lightbox-photo) {

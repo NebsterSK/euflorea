@@ -57,21 +57,37 @@ export default function GalleryShow({
     const shown = useRef(0);
 
     /**
+     * Only the photo itself moves in a lightbox transition: every other
+     * named part of the page (header, album title, first print) is turned
+     * off by `data-lightbox-transition`, or it would paint above the viewer.
+     */
+    const startLightboxTransition = (origin: HTMLElement | null) => {
+        document.documentElement.setAttribute('data-lightbox-transition', '');
+        origin?.setAttribute('data-lightbox-origin', '');
+    };
+    const endLightboxTransition = () => {
+        document.documentElement.removeAttribute('data-lightbox-transition');
+        document
+            .querySelectorAll('[data-lightbox-origin]')
+            .forEach((element) =>
+                element.removeAttribute('data-lightbox-origin'),
+            );
+    };
+
+    /**
      * Open the lightbox with the tapped print lifting off its mat into the
      * full-screen view (view transition, `lightbox-photo` in app.css).
      */
     const openPhoto = (position: number) => {
         const trigger = triggers.current[position];
 
-        const ownName = trigger?.style.viewTransitionName ?? '';
-
         lastOpened.current = position;
         shown.current = position;
-        trigger?.style.setProperty('view-transition-name', 'lightbox-photo');
+        startLightboxTransition(trigger);
         withViewTransition(() => {
-            trigger?.style.setProperty('view-transition-name', ownName);
+            trigger?.removeAttribute('data-lightbox-origin');
             flushSync(() => setOpenIndex(position));
-        });
+        }, endLightboxTransition);
     };
 
     /** Close it with the photo flying back to its print, when that's on screen. */
@@ -84,16 +100,11 @@ export default function GalleryShow({
             return;
         }
 
-        const ownName = trigger.style.viewTransitionName;
-
+        startLightboxTransition(null);
         withViewTransition(() => {
             flushSync(() => setOpenIndex(null));
-            trigger.style.setProperty('view-transition-name', 'lightbox-photo');
-        });
-        window.setTimeout(
-            () => trigger.style.setProperty('view-transition-name', ownName),
-            1000,
-        );
+            trigger.setAttribute('data-lightbox-origin', '');
+        }, endLightboxTransition);
     };
     const photoColumns = distributeIntoColumns(
         album.photos,

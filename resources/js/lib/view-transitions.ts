@@ -102,12 +102,16 @@ export function siteVisitOptions(
  * API or with reduced motion. `update` must flush synchronously
  * (`flushSync`) so the new state is in the DOM when it returns.
  */
-export function withViewTransition(update: () => void): void {
+export function withViewTransition(
+    update: () => void,
+    onFinished?: () => void,
+): void {
     if (
         !document.startViewTransition ||
         window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ) {
         update();
+        onFinished?.();
 
         return;
     }
@@ -116,7 +120,7 @@ export function withViewTransition(update: () => void): void {
     const transition = document.startViewTransition(update);
 
     transition.ready.catch(() => undefined);
-    transition.finished.catch(() => undefined);
+    transition.finished.catch(() => undefined).finally(() => onFinished?.());
 }
 
 export function isInViewport(element: Element): boolean {
