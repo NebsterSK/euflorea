@@ -68,6 +68,7 @@ function SocialIconLinks({ className }: { className?: string }) {
 /**
  * Public site header. The homepage shows the tagline (the big logo follows
  * right below); every other page shows the small wordmark in its place.
+ * Both sit in the same fixed-height slot so the header height never changes.
  */
 export function SiteHeader() {
     const nav = useSiteNav();
@@ -76,7 +77,7 @@ export function SiteHeader() {
     const brand = isHome ? (
         <p
             data-header-brand
-            className="font-serif text-base leading-tight text-taupe-text italic lg:text-[17px]"
+            className="flex h-12 items-center font-serif text-base leading-tight text-taupe-text italic lg:h-13 lg:text-[17px]"
         >
             {tagline}
         </p>
@@ -84,7 +85,7 @@ export function SiteHeader() {
         <Link
             href={index()}
             data-header-brand
-            className="block py-2"
+            className="flex h-12 items-center lg:h-13"
             aria-label="Euflorea, domov"
         >
             <Logo className="w-28 lg:w-32" />
