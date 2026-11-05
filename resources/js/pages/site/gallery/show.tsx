@@ -8,6 +8,7 @@ import { useGalleryColumns } from '@/hooks/use-gallery-columns';
 import {
     isInViewport,
     startAlbumMorph,
+    turnPageForward,
     withViewTransition,
 } from '@/lib/view-transitions';
 import { index, show } from '@/routes/gallery';
@@ -202,6 +203,7 @@ export default function GalleryShow({
                         </span>
                         <Link
                             href={show(next.slug)}
+                            onClick={turnPageForward}
                             className="py-1 font-serif text-[28px] leading-tight text-plum italic underline decoration-1 underline-offset-6 transition-colors hover:text-plum-hover lg:text-4xl"
                         >
                             {next.title} →

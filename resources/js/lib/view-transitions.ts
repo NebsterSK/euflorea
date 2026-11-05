@@ -40,6 +40,14 @@ export function claimTransitionName(
     element?.style.setProperty('view-transition-name', name);
 }
 
+/**
+ * Turn the page sideways for the next visit ("Ďalší album"): the album
+ * slides out to the left and the next one comes in from the right.
+ */
+export function turnPageForward(): void {
+    document.documentElement.setAttribute('data-page-turn', 'forward');
+}
+
 const sitePath = /^\/($|galeria(\/|$)|kontakt$|ochrana-osobnych-udajov$)/;
 
 function isSitePath(path: string): boolean {
@@ -91,6 +99,7 @@ export function siteVisitOptions(
             transition.finished.finally(() => {
                 morphingAlbum = null;
                 document.documentElement.removeAttribute('data-page-visit');
+                document.documentElement.removeAttribute('data-page-turn');
             });
         },
     };

@@ -438,6 +438,36 @@
     animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
 }
 
+/*
+  "Ďalší album": a sideways page turn instead of the lift. Named parts of
+  the page (album title, first print) join the turn rather than morphing.
+*/
+@keyframes turn-out {
+    to {
+        opacity: 0;
+        translate: -6% 0;
+    }
+}
+
+@keyframes turn-in {
+    from {
+        opacity: 0;
+        translate: 8% 0;
+    }
+}
+
+:root[data-page-turn] main * {
+    view-transition-name: none !important;
+}
+
+:root[data-page-turn]::view-transition-old(root) {
+    animation: turn-out 260ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+:root[data-page-turn]::view-transition-new(root) {
+    animation: turn-in 460ms cubic-bezier(0.22, 0.7, 0.3, 1) 80ms both;
+}
+
 ::view-transition-group(nav-marker) {
     animation-duration: 450ms;
     animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
