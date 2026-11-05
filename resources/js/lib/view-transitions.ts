@@ -96,11 +96,14 @@ export function siteVisitOptions(
 
     return {
         viewTransition: (transition) => {
-            transition.finished.finally(() => {
-                morphingAlbum = null;
-                document.documentElement.removeAttribute('data-page-visit');
-                document.documentElement.removeAttribute('data-page-turn');
-            });
+            // A skipped transition rejects `finished`; the cleanup runs anyway.
+            void transition.finished
+                .catch(() => undefined)
+                .finally(() => {
+                    morphingAlbum = null;
+                    document.documentElement.removeAttribute('data-page-visit');
+                    document.documentElement.removeAttribute('data-page-turn');
+                });
         },
     };
 }
@@ -132,8 +135,10 @@ export function withViewTransition(
     // No awaiting a frame here: rendering is paused until the callback ends.
     const transition = document.startViewTransition(update);
 
-    transition.ready.catch(() => undefined);
-    transition.finished.catch(() => undefined).finally(() => onFinished?.());
+    void transition.ready.catch(() => undefined);
+    void transition.finished
+        .catch(() => undefined)
+        .finally(() => onFinished?.());
 }
 
 export function isInViewport(element: Element): boolean {
