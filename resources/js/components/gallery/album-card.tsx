@@ -1,6 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { Tape } from '@/components/site/paper';
 import { cn } from '@/lib/utils';
+import { isMorphingAlbum, startAlbumMorph } from '@/lib/view-transitions';
 import { show } from '@/routes/gallery';
 
 const tilts = [
@@ -22,10 +23,26 @@ export function AlbumCard({
     position: number;
 }) {
     const cover = album.cover;
+    // Coming back from this album: the print lands here, already revealed.
+    const isLanding = isMorphingAlbum(album.slug);
 
     return (
         <Link
             href={show(album.slug)}
+            onClick={(event) => {
+                const card = event.currentTarget as HTMLElement;
+
+                startAlbumMorph(album.slug);
+                card.style.viewTransitionName = 'album-print';
+                card.querySelector('h2')?.style.setProperty(
+                    'view-transition-name',
+                    'album-title',
+                );
+            }}
+            data-revealed={isLanding ? 'instant' : undefined}
+            style={
+                isLanding ? { viewTransitionName: 'album-print' } : undefined
+            }
             className={cn(
                 'group relative block reveal bg-paper-card p-2.5 shadow-card-sm transition-[rotate,translate,box-shadow] duration-500 ease-soft hover:-translate-y-1 hover:rotate-0 hover:shadow-lift focus-visible:-translate-y-1 focus-visible:rotate-0 focus-visible:shadow-lift motion-reduce:hover:translate-y-0 lg:p-3 lg:shadow-card',
                 tilts[position % tilts.length],
@@ -57,7 +74,14 @@ export function AlbumCard({
                 )}
             </div>
             <div className="flex flex-col gap-1.5 px-1.5 pt-4 pb-2 lg:pt-5">
-                <h2 className="font-serif text-2xl leading-tight font-medium text-plum lg:text-[28px]">
+                <h2
+                    className="font-serif text-2xl leading-tight font-medium text-plum lg:text-[28px]"
+                    style={
+                        isLanding
+                            ? { viewTransitionName: 'album-title' }
+                            : undefined
+                    }
+                >
                     {album.title}
                 </h2>
                 <p className="text-eyebrow text-rose-text uppercase md:text-xs">

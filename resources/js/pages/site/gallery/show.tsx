@@ -4,6 +4,7 @@ import { Lightbox } from '@/components/gallery/lightbox';
 import { CtaSection } from '@/components/site/cta-section';
 import { Eyebrow } from '@/components/site/paper';
 import { useGalleryColumns } from '@/hooks/use-gallery-columns';
+import { startAlbumMorph } from '@/lib/view-transitions';
 import { index, show } from '@/routes/gallery';
 
 type PlacedPhoto = {
@@ -58,12 +59,13 @@ export default function GalleryShow({
             <header className="mx-auto flex max-w-page flex-col gap-4 px-6 pt-12 pb-10 lg:px-10 lg:pt-20 lg:pb-14">
                 <Link
                     href={index()}
+                    onClick={() => startAlbumMorph(album.slug)}
                     className="mb-4 self-start py-2 font-serif text-[21px] leading-[1.3] text-plum italic underline decoration-1 underline-offset-6 transition-colors hover:text-plum-hover lg:text-[22px]"
                 >
                     ← Všetky svadby
                 </Link>
                 <Eyebrow>{album.typeLabel}</Eyebrow>
-                <h1 className="font-serif text-[44px] leading-[1.02] text-balance text-plum lg:text-[clamp(44px,5vw,72px)]">
+                <h1 className="font-serif text-[44px] leading-[1.02] text-balance text-plum [view-transition-name:album-title] lg:text-[clamp(44px,5vw,72px)]">
                     {album.title}
                 </h1>
                 {album.meta && (
@@ -102,6 +104,14 @@ export default function GalleryShow({
                                                 lastOpened.current = position;
                                                 setOpenIndex(position);
                                             }}
+                                            style={
+                                                position === 0
+                                                    ? {
+                                                          viewTransitionName:
+                                                              'album-print',
+                                                      }
+                                                    : undefined
+                                            }
                                             aria-label={`Zväčšiť fotku ${position + 1} z ${album.photos.length}${photo.alt ? `: ${photo.alt}` : ''}`}
                                             className="block w-full reveal bg-paper-card p-1.5 shadow-card-sm transition-[translate,box-shadow] duration-500 ease-soft hover:-translate-y-0.5 hover:shadow-card lg:p-2"
                                         >

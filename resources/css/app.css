@@ -376,6 +376,30 @@
     animation: page-settle 320ms cubic-bezier(0.22, 0.7, 0.3, 1) 80ms both;
 }
 
+/*
+  Album card ↔ album page: the tapped print flies to the first photo of the
+  album, straightening its tilt on the way, and its title grows into the
+  page heading. Back via "← Všetky svadby" runs it in reverse.
+*/
+::view-transition-group(album-print),
+::view-transition-group(album-title) {
+    animation-duration: 560ms;
+    animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+::view-transition-old(album-print),
+::view-transition-new(album-print) {
+    height: 100%;
+    object-fit: cover;
+}
+
+::view-transition-old(album-title),
+::view-transition-new(album-title) {
+    height: 100%;
+    object-fit: contain;
+    object-position: left top;
+}
+
 ::view-transition-group(nav-marker) {
     animation-duration: 450ms;
     animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);

@@ -6,6 +6,21 @@ import type { VisitOptions } from '@inertiajs/core';
  * without the API and visitors who prefer reduced motion just swap pages.
  */
 
+/** Album whose gallery card and album page morph into each other. */
+let morphingAlbum: string | null = null;
+
+/**
+ * Remember the album a visit morphs from/to, so the page being rendered can
+ * name its matching card or print (see `AlbumCard`, `GalleryShow`).
+ */
+export function startAlbumMorph(slug: string): void {
+    morphingAlbum = slug;
+}
+
+export function isMorphingAlbum(slug: string): boolean {
+    return morphingAlbum === slug;
+}
+
 const sitePath = /^\/($|galeria(\/|$)|kontakt$|ochrana-osobnych-udajov$)/;
 
 function isSitePath(path: string): boolean {
@@ -54,9 +69,10 @@ export function siteVisitOptions(
 
     return {
         viewTransition: (transition) => {
-            transition.finished.finally(() =>
-                document.documentElement.removeAttribute('data-page-visit'),
-            );
+            transition.finished.finally(() => {
+                morphingAlbum = null;
+                document.documentElement.removeAttribute('data-page-visit');
+            });
         },
     };
 }
