@@ -400,6 +400,25 @@
     object-position: left top;
 }
 
+/*
+  Lightbox: the tapped photo lifts off its mat into the full-screen view and
+  flies back to the print you end on when it closes.
+*/
+[data-lightbox-current] {
+    view-transition-name: lightbox-photo;
+}
+
+::view-transition-group(lightbox-photo) {
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+::view-transition-old(lightbox-photo),
+::view-transition-new(lightbox-photo) {
+    height: 100%;
+    object-fit: cover;
+}
+
 ::view-transition-group(nav-marker) {
     animation-duration: 450ms;
     animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);

@@ -1,10 +1,15 @@
 import { Link } from '@inertiajs/react';
 import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Lightbox } from '@/components/gallery/lightbox';
 import { CtaSection } from '@/components/site/cta-section';
 import { Eyebrow } from '@/components/site/paper';
 import { useGalleryColumns } from '@/hooks/use-gallery-columns';
-import { startAlbumMorph } from '@/lib/view-transitions';
+import {
+    isInViewport,
+    startAlbumMorph,
+    withViewTransition,
+} from '@/lib/view-transitions';
 import { index, show } from '@/routes/gallery';
 
 type PlacedPhoto = {
@@ -49,6 +54,47 @@ export default function GalleryShow({
     const [openIndex, setOpenIndex] = useState<number | null>(null);
     const triggers = useRef<(HTMLButtonElement | null)[]>([]);
     const lastOpened = useRef(0);
+    const shown = useRef(0);
+
+    /**
+     * Open the lightbox with the tapped print lifting off its mat into the
+     * full-screen view (view transition, `lightbox-photo` in app.css).
+     */
+    const openPhoto = (position: number) => {
+        const trigger = triggers.current[position];
+
+        const ownName = trigger?.style.viewTransitionName ?? '';
+
+        lastOpened.current = position;
+        shown.current = position;
+        trigger?.style.setProperty('view-transition-name', 'lightbox-photo');
+        withViewTransition(() => {
+            trigger?.style.setProperty('view-transition-name', ownName);
+            flushSync(() => setOpenIndex(position));
+        });
+    };
+
+    /** Close it with the photo flying back to its print, when that's on screen. */
+    const closePhoto = () => {
+        const trigger = triggers.current[shown.current];
+
+        if (!trigger || !isInViewport(trigger)) {
+            setOpenIndex(null);
+
+            return;
+        }
+
+        const ownName = trigger.style.viewTransitionName;
+
+        withViewTransition(() => {
+            flushSync(() => setOpenIndex(null));
+            trigger.style.setProperty('view-transition-name', 'lightbox-photo');
+        });
+        window.setTimeout(
+            () => trigger.style.setProperty('view-transition-name', ownName),
+            1000,
+        );
+    };
     const photoColumns = distributeIntoColumns(
         album.photos,
         useGalleryColumns(),
@@ -100,10 +146,7 @@ export default function GalleryShow({
                                                     element;
                                             }}
                                             type="button"
-                                            onClick={() => {
-                                                lastOpened.current = position;
-                                                setOpenIndex(position);
-                                            }}
+                                            onClick={() => openPhoto(position)}
                                             style={
                                                 position === 0
                                                     ? {
@@ -165,7 +208,10 @@ export default function GalleryShow({
                     startIndex={openIndex}
                     title={album.title}
                     open
-                    onOpenChange={(open) => !open && setOpenIndex(null)}
+                    onOpenChange={(open) => !open && closePhoto()}
+                    onCurrentChange={(index) => {
+                        shown.current = index;
+                    }}
                     onCloseAutoFocus={(event) => {
                         event.preventDefault();
                         triggers.current[lastOpened.current]?.focus();

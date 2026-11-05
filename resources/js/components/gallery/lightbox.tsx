@@ -38,6 +38,7 @@ export function Lightbox({
     open,
     onOpenChange,
     onCloseAutoFocus,
+    onCurrentChange,
     title,
 }: {
     photos: App.Data.Site.ImageData[];
@@ -45,6 +46,7 @@ export function Lightbox({
     open: boolean;
     onOpenChange: (open: boolean) => void;
     onCloseAutoFocus: (event: Event) => void;
+    onCurrentChange?: (index: number) => void;
     title: string;
 }) {
     const reducedMotion = usePrefersReducedMotion();
@@ -60,14 +62,17 @@ export function Lightbox({
             return;
         }
 
-        const update = () => setCurrent(embla.selectedScrollSnap());
+        const update = () => {
+            setCurrent(embla.selectedScrollSnap());
+            onCurrentChange?.(embla.selectedScrollSnap());
+        };
         update();
         embla.on('select', update);
 
         return () => {
             embla.off('select', update);
         };
-    }, [embla]);
+    }, [embla, onCurrentChange]);
 
     const previous = useCallback(() => embla?.scrollPrev(), [embla]);
     const next = useCallback(() => embla?.scrollNext(), [embla]);
@@ -153,6 +158,9 @@ export function Lightbox({
                                         }
                                         decoding="async"
                                         draggable={false}
+                                        data-lightbox-current={
+                                            index === current ? '' : undefined
+                                        }
                                         className="h-auto max-h-full w-auto max-w-full bg-paper-card p-1.5 shadow-print select-none lg:p-2.5"
                                     />
                                 </div>

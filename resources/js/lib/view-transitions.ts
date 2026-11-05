@@ -95,3 +95,32 @@ export function siteVisitOptions(
         },
     };
 }
+
+/**
+ * Run a React state update inside a view transition (for in-page changes
+ * such as opening the lightbox). Falls back to a plain update without the
+ * API or with reduced motion. `update` must flush synchronously
+ * (`flushSync`) so the new state is in the DOM when it returns.
+ */
+export function withViewTransition(update: () => void): void {
+    if (
+        !document.startViewTransition ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+        update();
+
+        return;
+    }
+
+    // No awaiting a frame here: rendering is paused until the callback ends.
+    const transition = document.startViewTransition(update);
+
+    transition.ready.catch(() => undefined);
+    transition.finished.catch(() => undefined);
+}
+
+export function isInViewport(element: Element): boolean {
+    const rect = element.getBoundingClientRect();
+
+    return rect.bottom > 0 && rect.top < window.innerHeight;
+}
