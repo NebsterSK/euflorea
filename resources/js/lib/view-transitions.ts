@@ -116,6 +116,10 @@ export function withViewTransition(
         return;
     }
 
+    // An in-page change: never the page lift, even if a cancelled visit left
+    // its marker behind.
+    document.documentElement.removeAttribute('data-page-visit');
+
     // No awaiting a frame here: rendering is paused until the callback ends.
     const transition = document.startViewTransition(update);
 
