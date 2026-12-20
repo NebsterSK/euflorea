@@ -149,6 +149,7 @@ class Album extends Model
     public function metaLine(): ?string
     {
         $parts = array_filter([
+            // @phpstan-ignore method.nonObject (CarbonInterface::locale() lacks the conditional return type: with an argument it returns static)
             $this->wedding_date?->locale('sk')->isoFormat('MMMM YYYY'),
             $this->location,
         ]);

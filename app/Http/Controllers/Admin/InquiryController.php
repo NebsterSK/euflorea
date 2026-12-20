@@ -27,12 +27,16 @@ class InquiryController extends Controller
     {
         $query = $request->toData();
 
-        $inquiries = QueryBuilder::for(Inquiry::query())
+        $inquiries = QueryBuilder::for(Inquiry::class)
             ->allowedFilters(
-                AllowedFilter::callback('search', fn (Builder $builder, string $value) => $builder->where(
-                    fn (Builder $inner) => $inner->whereLike('name', "%{$value}%")->orWhereLike('email', "%{$value}%")->orWhereLike('venue', "%{$value}%"),
-                )),
-                AllowedFilter::callback('status', fn (Builder $builder, string $value) => $value === 'handled'
+                AllowedFilter::callback('search', function (Builder $builder, mixed $value): void {
+                    $search = is_scalar($value) ? (string) $value : '';
+
+                    $builder->where(
+                        fn (Builder $inner) => $inner->whereLike('name', "%{$search}%")->orWhereLike('email', "%{$search}%")->orWhereLike('venue', "%{$search}%"),
+                    );
+                })->delimiter(''),
+                AllowedFilter::callback('status', fn (Builder $builder, mixed $value) => $value === 'handled'
                     ? $builder->whereNotNull('handled_at')
                     : $builder->whereNull('handled_at')),
             )

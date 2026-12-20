@@ -41,13 +41,14 @@ class AddPhotoToAlbum
         try {
             return DB::transaction(function () use ($album, $cleanPath, $originalName, $alt): Photo {
                 [$width, $height] = getimagesize($cleanPath) ?: [0, 0];
+                $maxSortOrder = Photo::query()->where('album_id', $album->id)->max('sort_order');
 
                 $photo = $album->photos()->create([
                     'original_name' => Str::limit($originalName, 250, ''),
                     'width' => $width,
                     'height' => $height,
                     'alt' => $alt,
-                    'sort_order' => (int) Photo::query()->where('album_id', $album->id)->max('sort_order') + 1,
+                    'sort_order' => (is_numeric($maxSortOrder) ? (int) $maxSortOrder : 0) + 1,
                 ]);
 
                 $photo->addMedia($cleanPath)

@@ -83,10 +83,11 @@ class AlbumController extends Controller
 
         try {
             $album = DB::transaction(function () use ($data): Album {
+                $maxSortOrder = Album::query()->max('sort_order');
                 $album = Album::query()->create([
                     ...$data->toAttributes(),
                     'cover_photo_id' => null,
-                    'sort_order' => (int) Album::query()->max('sort_order') + 1,
+                    'sort_order' => (is_numeric($maxSortOrder) ? (int) $maxSortOrder : 0) + 1,
                 ]);
 
                 if ($data->isHomepageCarousel) {
@@ -174,6 +175,7 @@ class AlbumController extends Controller
 
         try {
             DB::transaction(function () use ($album, $data): void {
+                /** @var list<int> $ids */
                 $ids = Album::query()->orderBy('sort_order')->orderBy('id')->pluck('id')->all();
                 $position = array_search($album->id, $ids, true);
 

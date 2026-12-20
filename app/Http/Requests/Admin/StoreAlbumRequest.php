@@ -17,7 +17,7 @@ class StoreAlbumRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->merge([
-            'slug' => Str::slug((string) ($this->input('slug') ?: $this->input('title'))),
+            'slug' => Str::slug($this->string('slug')->value() ?: $this->string('title')->value()),
             'is_published' => $this->boolean('is_published'),
             'is_homepage_carousel' => $this->boolean('is_homepage_carousel'),
         ]);

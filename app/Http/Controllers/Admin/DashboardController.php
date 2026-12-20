@@ -25,7 +25,7 @@ class DashboardController extends Controller
                 photos: Photo::query()->count(),
                 openInquiries: Inquiry::query()->whereNull('handled_at')->count(),
             ),
-            carouselAlbumId: Album::query()->where('is_homepage_carousel', true)->value('id'),
+            carouselAlbumId: Album::query()->where('is_homepage_carousel', true)->first(['id'])?->id,
         );
 
         return Inertia::render('admin/dashboard', $dashboard->toArray());

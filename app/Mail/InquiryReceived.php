@@ -3,7 +3,6 @@
 namespace App\Mail;
 
 use App\Enums\GuestCount;
-use App\Enums\Service;
 use App\Models\Inquiry;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -36,10 +35,7 @@ class InquiryReceived extends Mailable implements ShouldQueue
             markdown: 'mail.inquiry-received',
             with: [
                 'guests' => $this->inquiry->guests ? GuestCount::tryFrom($this->inquiry->guests)?->label() : null,
-                'services' => array_filter(array_map(
-                    fn (string $service): ?string => Service::tryFrom($service)?->label(),
-                    $this->inquiry->services ?? [],
-                )),
+                'services' => $this->inquiry->serviceLabels(),
                 'adminUrl' => route('admin.inquiries.index'),
             ],
         );

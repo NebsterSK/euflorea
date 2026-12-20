@@ -48,6 +48,7 @@ class GalleryController extends Controller
             ->with('photos.media')
             ->firstOrFail();
 
+        /** @var list<int> $orderedIds */
         $orderedIds = Album::query()->visibleInGallery()->galleryOrder()->pluck('id')->all();
         $position = array_search($album->id, $orderedIds, true);
         $nextId = $orderedIds[($position + 1) % count($orderedIds)] ?? null;

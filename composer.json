@@ -30,7 +30,7 @@
         "barryvdh/laravel-ide-helper": "^3.7",
         "ekino/phpstan-banned-code": "^3.2",
         "fakerphp/faker": "^1.23",
-        "larastan/larastan": "^3.13",
+        "larastan/larastan": "^3.16",
         "laravel/boost": "^2.5",
         "laravel/pint": "^1.25",
         "laravel/tinker": "^3.0",
@@ -38,6 +38,8 @@
         "nunomaduro/collision": "^8.6",
         "pestphp/pest": "^5.0",
         "pestphp/pest-plugin-laravel": "^5.0",
+        "phpstan/phpstan": "^2.4",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
         "veltisan/rapidlogin": "^1.0"
     },
     "autoload": {

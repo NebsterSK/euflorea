@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Service;
 use Carbon\CarbonImmutable;
 use Database\Factories\InquiryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -78,7 +79,20 @@ class Inquiry extends Model
      */
     public function prunable(): Builder
     {
-        return static::query()->where('updated_at', '<=', now()->subYears(2));
+        return $this->newQueryWithoutRelationships()->where('updated_at', '<=', now()->subYears(2));
+    }
+
+    /**
+     * Labels of the requested services, skipping unknown values. Keys follow `services`.
+     *
+     * @return array<array-key, string>
+     */
+    public function serviceLabels(): array
+    {
+        return array_filter(array_map(
+            fn (mixed $service): ?string => is_string($service) ? Service::tryFrom($service)?->label() : null,
+            $this->services ?? [],
+        ));
     }
 
     /**

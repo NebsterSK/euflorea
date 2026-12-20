@@ -34,7 +34,7 @@ class IndexAlbumsRequest extends FormRequest
         return IndexAlbumsData::from([
             'filter' => $this->validated('filter') ?? [],
             'sort' => $this->validated('sort'),
-            'page' => (int) ($this->validated('page') ?? 1),
+            'page' => $this->safe()->integer('page') ?: 1,
         ]);
     }
 }

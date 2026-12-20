@@ -24,11 +24,15 @@ class UserController extends Controller
     {
         $query = $request->toData();
 
-        $users = QueryBuilder::for(User::query())
+        $users = QueryBuilder::for(User::class)
             ->allowedFilters(
-                AllowedFilter::callback('search', fn (Builder $builder, string $value) => $builder->where(
-                    fn (Builder $inner) => $inner->whereLike('name', "%{$value}%")->orWhereLike('email', "%{$value}%"),
-                )),
+                AllowedFilter::callback('search', function (Builder $builder, mixed $value): void {
+                    $search = is_scalar($value) ? (string) $value : '';
+
+                    $builder->where(
+                        fn (Builder $inner) => $inner->whereLike('name', "%{$search}%")->orWhereLike('email', "%{$search}%"),
+                    );
+                })->delimiter(''),
             )
             ->allowedSorts(
                 AllowedSort::field('name'),
