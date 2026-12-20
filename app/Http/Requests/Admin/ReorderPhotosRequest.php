@@ -26,6 +26,6 @@ class ReorderPhotosRequest extends FormRequest
      */
     public function toData(): OrderData
     {
-        return OrderData::from(['ids' => array_map('intval', $this->validated('ids'))]);
+        return OrderData::from(['ids' => array_map('intval', $this->safe()->array('ids'))]);
     }
 }

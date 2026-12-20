@@ -39,11 +39,10 @@ class AlbumPageData extends Data
             typeLabel: $album->type->label(),
             meta: $album->metaLine(),
             description: $album->description,
-            photos: $album->photos
+            photos: array_values($album->photos
                 ->filter(fn (Photo $photo): bool => $photo->isReady())
                 ->map(fn (Photo $photo): ImageData => ImageData::fromPhoto($photo))
-                ->values()
-                ->all(),
+                ->all()),
         );
     }
 }

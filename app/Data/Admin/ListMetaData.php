@@ -23,7 +23,9 @@ class ListMetaData extends Data
     /**
      * Build the meta from a paginator.
      *
-     * @param  LengthAwarePaginator<int, mixed>  $paginator
+     * @template TValue
+     *
+     * @param  LengthAwarePaginator<int, TValue>  $paginator
      */
     public static function fromPaginator(LengthAwarePaginator $paginator): self
     {

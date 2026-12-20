@@ -35,6 +35,18 @@ test('users are searched by name and email', function () {
     }
 });
 
+test('a user search containing a comma is matched literally', function () {
+    $current = User::factory()->create(['name' => 'Zuzana Kvetová']);
+    User::factory()->create(['name' => 'Ružová, Anna']);
+
+    $this->actingAs($current)
+        ->get(route('admin.users.index', ['filter' => ['search' => 'Ružová, Anna']]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('users', 1)
+            ->where('users.0.name', 'Ružová, Anna'));
+});
+
 test('an unknown sort is rejected', function () {
     $this->actingAs(User::factory()->create())
         ->get(route('admin.users.index', ['sort' => 'password']))

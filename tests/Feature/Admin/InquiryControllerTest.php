@@ -47,6 +47,18 @@ test('inquiries are searched by name, email and venue', function () {
         ->assertInertia(fn (Assert $page) => $page->has('inquiries', 0));
 });
 
+test('an inquiry search containing a comma is matched literally', function () {
+    Inquiry::factory()->create(['name' => 'Anna Kováčová', 'venue' => 'Mlyn, Zlatno']);
+    Inquiry::factory()->create(['name' => 'Peter Malý', 'venue' => 'Zlatno']);
+
+    $this->actingAs(User::factory()->create())
+        ->get(route('admin.inquiries.index', ['filter' => ['search' => 'Mlyn, Zlatno']]))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->has('inquiries', 1)
+            ->where('inquiries.0.name', 'Anna Kováčová'));
+});
+
 test('inquiries can be sorted by name', function () {
     Inquiry::factory()->create(['name' => 'Beáta']);
     Inquiry::factory()->create(['name' => 'Adam']);

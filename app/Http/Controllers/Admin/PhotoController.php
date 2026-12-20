@@ -88,6 +88,7 @@ class PhotoController extends Controller
 
         try {
             DB::transaction(function () use ($album, $data): void {
+                /** @var list<int> $albumPhotoIds */
                 $albumPhotoIds = $album->photos()->pluck('id')->all();
                 $ordered = array_values(array_intersect($data->ids, $albumPhotoIds));
                 $missing = array_values(array_diff($albumPhotoIds, $ordered));

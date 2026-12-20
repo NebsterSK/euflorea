@@ -3,8 +3,8 @@
 namespace App\Data\Admin;
 
 use App\Enums\GuestCount;
-use App\Enums\Service;
 use App\Models\Inquiry;
+use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -34,6 +34,9 @@ class InquiryData extends Data
 
     public static function fromInquiry(Inquiry $inquiry): self
     {
+        /** @var CarbonImmutable $createdAt */
+        $createdAt = $inquiry->created_at;
+
         return new self(
             id: $inquiry->id,
             name: $inquiry->name,
@@ -43,13 +46,10 @@ class InquiryData extends Data
             dateUnknown: $inquiry->date_unknown,
             venue: $inquiry->venue,
             guests: $inquiry->guests ? GuestCount::tryFrom($inquiry->guests)?->label() : null,
-            services: array_values(array_filter(array_map(
-                fn (string $service): ?string => Service::tryFrom($service)?->label(),
-                $inquiry->services ?? [],
-            ))),
+            services: array_values($inquiry->serviceLabels()),
             message: $inquiry->message,
             isHandled: $inquiry->handled_at !== null,
-            createdAt: $inquiry->created_at->format('d.m.Y H:i'),
+            createdAt: $createdAt->format('d.m.Y H:i'),
         );
     }
 }

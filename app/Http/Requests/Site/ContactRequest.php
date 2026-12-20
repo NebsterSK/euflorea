@@ -69,7 +69,7 @@ class ContactRequest extends FormRequest
         return InquiryInputData::from([
             ...$validated,
             'wedding_date' => $validated['date_unknown'] ? null : ($validated['wedding_date'] ?? null),
-            'services' => array_values(array_unique($validated['services'] ?? [])),
+            'services' => array_values(array_unique($this->safe()->array('services'))),
             'is_spam' => filled($validated['fax_number_confirm'] ?? null),
             'ip' => $this->ip(),
             'user_agent' => Str::limit($this->userAgent() ?? '', 255, ''),
